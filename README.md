@@ -405,5 +405,6 @@ Hệ thống sử dụng database `TPTshop2025` với các bảng chính:
 ---
 
 **Cảm ơn bạn đã sử dụng QLBH System!** 🎉
-#   Q L B H  
+#   Q L B H 
+ 
  
