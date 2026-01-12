@@ -1,0 +1,250 @@
+﻿@model QLBH.ViewModels.ChiTietHangHoaVM
+@using QLBH.Models
+
+@{
+    ViewData["Title"] = Model.TenHh;
+    Layout = "_Layout";
+
+    // ===== Rating (decimal 0..5) =====
+    decimal rate = Model.DiemDanhGia;
+    if (rate < 0) rate = 0;
+    if (rate > 5) rate = 5;
+
+    int fullStar = (int)Math.Floor(rate);
+    bool halfStar = (rate - fullStar) >= 0.5m;
+
+    // ===== Giá + giảm giá =====
+    decimal donGia = Model.DonGia;
+    decimal giamPhanTram = Model.GiamGiaPhanTram;
+
+    if (giamPhanTram < 0) giamPhanTram = 0;
+    if (giamPhanTram > 99) giamPhanTram = 99;
+
+    decimal giaSauGiam = Model.GiaSauGiam > 0
+        ? Model.GiaSauGiam
+        : donGia * (100m - giamPhanTram) / 100m;
+
+    if (giaSauGiam < 0) giaSauGiam = 0;
+
+    bool coGiam = giamPhanTram > 0 && giaSauGiam < donGia;
+
+    int phanTram = coGiam
+        ? (int)Math.Round(giamPhanTram, MidpointRounding.AwayFromZero)
+        : 0;
+
+    if (phanTram < 1 && coGiam) phanTram = 1;
+    if (phanTram > 99) phanTram = 99;
+
+    // ===== ĐÁNH GIÁ =====
+    var danhGia = ViewBag.DanhGia as List<DanhGium> ?? new();
+    int soLuotDanhGia = ViewBag.SoLuotDanhGia ?? danhGia.Count;
+}
+
+@section BreadCum {
+    <div class="container-fluid page-header py-5">
+        <h1 class="text-center text-white display-6">Chi tiết sản phẩm</h1>
+        <ol class="breadcrumb justify-content-center mb-0">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            </li>
+            <li class="breadcrumb-item">
+                <a asp-controller="HangHoa" asp-action="Index">Cửa hàng</a>
+            </li>
+            <li class="breadcrumb-item active text-white">@Model.TenHh</li>
+        </ol>
+    </div>
+}
+
+<div class="container-fluid py-5 mt-5">
+    <div class="container py-5">
+        <div class="row g-4 mb-5">
+            <div class="col-lg-8 col-xl-9">
+                <div class="row g-4">
+
+                    <!-- HÌNH ẢNH -->
+                    <div class="col-lg-6">
+                        <div class="border rounded p-2 position-relative">
+                            <img src="@Model.Hinh" class="img-fluid rounded w-100" alt="@Model.TenHh" />
+
+                            @if (coGiam)
+                            {
+                                <div class="badge bg-danger position-absolute"
+                                     style="top:10px; right:10px; padding:8px 10px;">
+                                    -@phanTram%
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- THÔNG TIN -->
+                    <div class="col-lg-6">
+                        <h4 class="fw-bold mb-2">@Model.TenHh</h4>
+
+                        <div class="text-muted mb-1">Mã hàng: <strong>@Model.MaHh</strong></div>
+                        <div class="text-muted mb-2">Loại: <strong>@Model.TenLoai</strong></div>
+
+                        <!-- TỒN KHO -->
+                        <div class="mb-3">
+                            @if (Model.SoLuongTon <= 0)
+                            {
+                                <span class="badge bg-danger">Hết hàng</span>
+                            }
+                            else if (Model.SoLuongTon <= 5)
+                            {
+                                <span class="badge bg-warning text-dark">Sắp hết (@Model.SoLuongTon)</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Còn hàng (@Model.SoLuongTon)</span>
+                            }
+                        </div>
+
+                        <!-- GIÁ -->
+                        <div class="mb-3">
+                            @if (coGiam)
+                            {
+                                <div class="d-flex align-items-end gap-2">
+                                    <h5 class="fw-bold text-danger mb-0">
+                                        @String.Format("{0:N0} đ", giaSauGiam)
+                                    </h5>
+                                    <span class="text-muted text-decoration-line-through">
+                                        @String.Format("{0:N0} đ", donGia)
+                                    </span>
+                                </div>
+                                <small class="text-muted">
+                                    Giảm @phanTram% • Tiết kiệm
+                                    @String.Format("{0:N0} đ", (donGia - giaSauGiam))
+                                </small>
+                            }
+                            else
+                            {
+                                <h5 class="fw-bold text-danger mb-0">
+                                    @String.Format("{0:N0} đ", donGia)
+                                </h5>
+                            }
+                        </div>
+
+                        <!-- ⭐ SAO + (12 đánh giá) -->
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="me-2">
+                                @for (int i = 1; i <= fullStar; i++)
+                                {
+                                    <i class="fa fa-star text-warning"></i>
+                                }
+                                @if (halfStar)
+                                {
+                                    <i class="fa fa-star-half-alt text-warning"></i>
+                                }
+                                @for (int i = fullStar + (halfStar ? 1 : 0); i < 5; i++)
+                                {
+                                    <i class="fa fa-star text-muted"></i>
+                                }
+                            </div>
+                            <span class="small text-muted">
+                                @(rate > 0 ? $"{rate}/5" : "Chưa có đánh giá")
+                                @if (soLuotDanhGia > 0)
+                                {
+                                    <span> (@soLuotDanhGia đánh giá)</span>
+                                }
+                            </span>
+                        </div>
+
+                        <!-- MÔ TẢ NGẮN -->
+                        <p class="mb-4">
+                            @(string.IsNullOrWhiteSpace(Model.MoTaNgan)
+                                                        ? "Sản phẩm đang được cập nhật mô tả."
+                                                        : Model.MoTaNgan)
+                        </p>
+
+                        <!-- THÊM GIỎ -->
+                        <form asp-controller="Cart" asp-action="Add" method="post"
+                              class="d-flex align-items-center">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.MaHh" />
+
+                            <div class="me-3" style="width:130px;">
+                                <input type="number" name="quantity"
+                                       class="form-control form-control-sm text-center"
+                                       value="1" min="1"
+                                       max="@(Model.SoLuongTon > 0 ? Model.SoLuongTon : 1)"
+                                       @(Model.SoLuongTon <= 0 ? "disabled" : null) />
+                            </div>
+
+                            <button type="submit"
+                                    class="btn border border-secondary rounded-pill px-4 py-2 text-primary"
+                                    @(Model.SoLuongTon <= 0 ? "disabled" : null)>
+                                <i class="fa fa-shopping-bag me-2"></i>
+                                Thêm vào giỏ
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ===== TAB MÔ TẢ / ĐÁNH GIÁ ===== -->
+                <ul class="nav nav-tabs mt-5">
+                    <li class="nav-item">
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-desc">
+                            Mô tả chi tiết
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-review">
+                            Đánh giá (@soLuotDanhGia)
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content border border-top-0 p-4">
+                    <div class="tab-pane fade show active" id="tab-desc">
+                        <p>
+                            @(string.IsNullOrWhiteSpace(Model.ChiTiet)
+                                                        ? "Sản phẩm đang được cập nhật mô tả chi tiết."
+                                                        : Model.ChiTiet)
+                        </p>
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-review">
+                        @if (!danhGia.Any())
+                        {
+                            <p class="text-muted">Chưa có đánh giá cho sản phẩm này.</p>
+                        }
+                        else
+                        {
+                            foreach (var dg in danhGia)
+                            {
+                                <div class="border-bottom pb-3 mb-3">
+                                    <div class="mb-1">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            if (i <= dg.SoSao)
+                                            {
+                                                <i class="fa fa-star text-warning"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="fa fa-star text-muted"></i>
+                                            }
+                                        }
+                                    </div>
+
+                                    @if (!string.IsNullOrWhiteSpace(dg.NoiDung))
+                                    {
+                                        <p class="mb-1">@dg.NoiDung</p>
+                                    }
+
+                            <small class="text-muted">
+                                @(dg.NgayDanhGia.HasValue
+                                                                ? dg.NgayDanhGia.Value.ToString("dd/MM/yyyy")
+                                                                : "")
+                            </small>
+
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

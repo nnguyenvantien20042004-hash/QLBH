@@ -1,0 +1,19 @@
+﻿@model QLBH.ViewModels.Admin.PhongBanItemVM
+@{
+    ViewData["Title"] = "Xóa phòng ban";
+}
+
+<h3 class="text-danger">Xóa phòng ban</h3>
+
+<div class="alert alert-warning">
+    Bạn có chắc muốn xóa phòng ban <strong>@Model.TenPb</strong> (@Model.MaPb) ?
+    <br />
+    Lưu ý: mọi phân công liên quan sẽ bị xóa.
+</div>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.MaPb" />
+    <button class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

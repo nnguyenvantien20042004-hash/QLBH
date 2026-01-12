@@ -1,0 +1,16 @@
+﻿@model QLBH.Models.KhachHang
+
+<h2>Xóa khách hàng</h2>
+
+<div class="alert alert-warning">
+    Bạn có chắc muốn xóa khách hàng:
+    <strong>@Model.MaKh - @Model.HoTen</strong> không?
+</div>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MaKh" />
+
+    <button class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

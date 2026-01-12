@@ -1,0 +1,121 @@
+/* Kích thước chữ */
+html {
+    font-size: 14px;
+    position: relative;
+    min-height: 100%;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+/* Focus outline */
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+/* Body spacing */
+body {
+    margin-bottom: 60px;
+}
+
+/* --------- ADMIN LAYOUT STYLE --------- */
+
+/* SIDEBAR BÊN TRÁI */
+.admin-sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: #1f1f1f !important;
+    color: #fff;
+    padding-top: 20px;
+}
+
+    .admin-sidebar .nav-link {
+        border-radius: 6px;
+        padding: 8px 12px;
+        margin-bottom: 4px;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.95rem;
+        transition: background 0.15s, padding-left 0.15s;
+    }
+
+        /* Hover sidebar */
+        .admin-sidebar .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            padding-left: 16px;
+        }
+
+        /* Active sidebar item */
+        .admin-sidebar .nav-link.active {
+            background: #198754 !important; /* Bootstrap xanh lá */
+            color: #fff !important;
+            font-weight: 600;
+            padding-left: 16px;
+        }
+
+    /* Nhóm tiêu đề sidebar */
+    .admin-sidebar .text-muted {
+        color: #bbbbbb !important;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+    }
+
+/* CARD NỘI DUNG CHÍNH */
+.admin-main-card {
+    border-radius: 0.75rem;
+    background: #ffffff;
+}
+
+/* Alert UI đẹp hơn */
+.alert.shadow-sm {
+    border-radius: 0.5rem;
+}
+
+/* --------- FOOTER ADMIN --------- */
+.admin-footer {
+    background: linear-gradient(90deg, #121212, #1f2933);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    color: #f8f9fa;
+    box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.3);
+    font-size: 0.9rem;
+}
+
+    .admin-footer .text-muted {
+        color: rgba(248, 249, 250, 0.7) !important;
+    }
+
+/* Badge màu nhẹ (subtle) */
+.bg-success-subtle {
+    background-color: rgba(25, 135, 84, 0.15) !important;
+}
+
+.bg-primary-subtle {
+    background-color: rgba(13, 110, 253, 0.15) !important;
+}
+
+.bg-warning-subtle {
+    background-color: rgba(255, 193, 7, 0.15) !important;
+}
+/* Nút tiêu đề group trong sidebar */
+.group-toggle-btn {
+    background: transparent;
+    border: none;
+    color: #bbbbbb;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+    .group-toggle-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .group-toggle-btn:focus {
+        box-shadow: none;
+    }
+

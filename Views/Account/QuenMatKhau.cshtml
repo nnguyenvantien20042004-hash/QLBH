@@ -1,0 +1,53 @@
+﻿@model QLBH.ViewModels.QuenMatKhauVM
+
+@{
+    ViewData["Title"] = "Quên mật khẩu";
+    Layout = "_Layout";
+}
+
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">@TempData["Success"]</div>
+            }
+
+            <h3 class="mb-4 text-center">Quên mật khẩu</h3>
+
+            <form asp-action="QuenMatKhau" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="MaKh" class="form-label"></label>
+                    <input asp-for="MaKh" class="form-control" />
+                    <span asp-validation-for="MaKh" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Lấy lại mật khẩu
+                </button>
+            </form>
+
+            @if (ViewBag.NewPassword != null)
+            {
+                <div class="alert alert-warning mt-4">
+                    <strong>Mật khẩu mới của bạn là:</strong>
+                    <span class="fw-bold">@ViewBag.NewPassword</span><br />
+                    Hãy đăng nhập và đổi lại mật khẩu ngay sau khi vào hệ thống.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

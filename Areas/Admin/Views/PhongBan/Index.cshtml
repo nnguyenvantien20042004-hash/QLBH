@@ -1,0 +1,42 @@
+﻿@model IEnumerable<QLBH.ViewModels.Admin.PhongBanItemVM>
+
+@{
+    ViewData["Title"] = "Quản lý phòng ban";
+}
+
+<h2 class="mb-3">Quản lý phòng ban</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="mb-3">
+    <a asp-action="Create" class="btn btn-primary">+ Thêm phòng ban</a>
+</div>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Mã PB</th>
+            <th>Tên phòng</th>
+            <th>Mô tả</th>
+            <th style="width:200px;">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.MaPb</td>
+                <td>@p.TenPb</td>
+                <td>@p.ThongTin</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@p.MaPb" class="btn btn-sm btn-warning me-1">Sửa</a>
+                    <a asp-action="Delete" asp-route-id="@p.MaPb" class="btn btn-sm btn-danger me-1">Xóa</a>
+                    <a asp-action="PhanCong" asp-route-maPb="@p.MaPb" class="btn btn-sm btn-success">Phân công</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

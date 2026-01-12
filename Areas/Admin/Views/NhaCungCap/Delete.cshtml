@@ -1,0 +1,20 @@
+﻿@model QLBH.Models.NhaCungCap
+
+@{
+    ViewData["Title"] = "Xóa nhà cung cấp";
+}
+
+<h2>Xóa nhà cung cấp</h2>
+
+<div class="alert alert-warning">
+    Bạn có chắc chắn muốn xóa nhà cung cấp
+    <strong>@Model.MaNcc - @Model.TenCongTy</strong> không?
+</div>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MaNcc" />
+
+    <button class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

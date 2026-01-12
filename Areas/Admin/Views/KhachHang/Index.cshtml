@@ -1,0 +1,115 @@
+﻿@model IEnumerable<QLBH.Models.KhachHang>
+
+@{
+    ViewData["Title"] = "Quản lý khách hàng";
+    int page = ViewBag.Page;
+    int total = ViewBag.TotalPages;
+
+    bool canEdit = ViewBag.CanEdit == true;
+    bool canDelete = ViewBag.CanDelete == true;
+    bool showActions = canEdit || canDelete || true; // vẫn hiện cột để chứa nút Xem luôn
+}
+
+<h2 class="mb-3">Quản lý khách hàng</h2>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-4">
+        <input type="text"
+               name="search"
+               value="@ViewBag.Search"
+               class="form-control"
+               placeholder="Tìm theo mã, họ tên, email, điện thoại..." />
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">Tìm kiếm</button>
+    </div>
+    <div class="col-md-2">
+        <a asp-action="Index" class="btn btn-secondary w-100">Xóa lọc</a>
+    </div>
+</form>
+
+@if (TempData["msg"] != null)
+{
+    <div class="alert alert-success">@TempData["msg"]</div>
+}
+
+<table class="table table-bordered table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Mã</th>
+            <th>Họ tên</th>
+            <th>Giới tính</th>
+            <th>Ngày sinh</th>
+            <th>Email</th>
+            <th>Điện thoại</th>
+            <th style="width:200px;">Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var k in Model)
+        {
+            <tr>
+                <td>@k.MaKh</td>
+                <td>@k.HoTen</td>
+                <td>@(k.GioiTinh == true ? "Nam" : "Nữ")</td>
+                <td>
+                    @(
+                                    // NgaySinh là DateTime non-null trong model, in trực tiếp.
+                                    // Nếu có giá trị default không hợp lệ, có thể đổi sang DateTime.MinValue check.
+                                    k.NgaySinh.ToString("dd/MM/yyyy")
+                                    )
+            </td>
+            <td>@k.Email</td>
+            <td>@k.DienThoai</td>
+            <td class="text-nowrap">
+                <a asp-action="Details" asp-route-id="@k.MaKh" class="btn btn-sm btn-info text-white me-1">Xem</a>
+
+                @if (canEdit)
+                    {
+                        <a asp-action="Edit" asp-route-id="@k.MaKh" class="btn btn-sm btn-warning me-1">Sửa</a>
+                    }
+
+                    @if (canDelete)
+                    {
+                        <form asp-action="Delete" asp-route-id="@k.MaKh" method="post" class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Xóa khách hàng này?');">
+                                Xóa
+                            </button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (total > 1)
+{
+    <ul class="pagination">
+        <li class="page-item @(page <= 1 ? "disabled" : "")">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-page="@(page - 1)"
+               asp-route-search="@ViewBag.Search">«</a>
+        </li>
+
+        @for (int i = 1; i <= total; i++)
+        {
+            <li class="page-item @(i == page ? "active" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@i"
+                   asp-route-search="@ViewBag.Search">@i</a>
+            </li>
+        }
+
+        <li class="page-item @(page >= total ? "disabled" : "")">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-page="@(page + 1)"
+               asp-route-search="@ViewBag.Search">»</a>
+        </li>
+    </ul>
+}

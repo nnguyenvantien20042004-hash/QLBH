@@ -1,0 +1,109 @@
+﻿@model QLBH.ViewModels.DangKyVM
+
+@{
+    ViewData["Title"] = "Đăng ký thành viên";
+    Layout = "_Layout";
+}
+
+@section BreadCum {
+    <div class="container-fluid page-header py-5">
+        <h1 class="text-center text-white display-6">Đăng ký thành viên</h1>
+        <ol class="breadcrumb justify-content-center mb-0">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            </li>
+            <li class="breadcrumb-item active text-white">Đăng ký</li>
+        </ol>
+    </div>
+}
+
+<div class="container-fluid py-5 mt-5">
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
+                <h3 class="mb-4 text-center">Tạo tài khoản mới</h3>
+
+                <form asp-action="DangKy" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="MaKh" class="form-label"></label>
+                        <input asp-for="MaKh" class="form-control" />
+                        <span asp-validation-for="MaKh" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="HoTen" class="form-label"></label>
+                        <input asp-for="HoTen" class="form-control" />
+                        <span asp-validation-for="HoTen" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Giới tính</label>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" asp-for="GioiTinh" type="radio" value="true" id="gtNam" />
+                            <label class="form-check-label" for="gtNam">Nam</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" asp-for="GioiTinh" type="radio" value="false" id="gtNu" />
+                            <label class="form-check-label" for="gtNu">Nữ</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NgaySinh" class="form-label"></label>
+                        <input asp-for="NgaySinh" class="form-control" />
+                        <span asp-validation-for="NgaySinh" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DiaChi" class="form-label"></label>
+                        <input asp-for="DiaChi" class="form-control" />
+                        <span asp-validation-for="DiaChi" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DienThoai" class="form-label"></label>
+                        <input asp-for="DienThoai" class="form-control" />
+                        <span asp-validation-for="DienThoai" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MatKhau" class="form-label"></label>
+                        <input asp-for="MatKhau" class="form-control" />
+                        <span asp-validation-for="MatKhau" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="NhapLaiMatKhau" class="form-label"></label>
+                        <input asp-for="NhapLaiMatKhau" class="form-control" />
+                        <span asp-validation-for="NhapLaiMatKhau" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary rounded-pill py-2">
+                            Đăng ký
+                        </button>
+                    </div>
+
+                    <div class="mt-3 text-center">
+                        <span>Đã có tài khoản?</span>
+                        <a asp-controller="Account" asp-action="Login">Đăng nhập</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

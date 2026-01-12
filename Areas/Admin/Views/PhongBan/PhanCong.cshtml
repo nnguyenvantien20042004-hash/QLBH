@@ -1,0 +1,57 @@
+﻿@model QLBH.ViewModels.Admin.PhanCongEditVM
+
+@{
+    ViewData["Title"] = "Phân công nhân viên";
+}
+
+<h3>Phân công nhân viên cho phòng ban: <strong>@Model.TenPb (@Model.MaPb)</strong></h3>
+
+<form asp-action="PhanCong" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MaPb" />
+
+    <div class="mb-3">
+        <p>Đánh dấu nhân viên cần phân công vào phòng ban này (check = phân công, uncheck = hủy phân công). Khi check, có thể chọn ngày phân công và tick HieuLuc nếu muốn kích hoạt.</p>
+    </div>
+
+    <table class="table table-sm table-striped">
+        <thead>
+            <tr>
+                <th style="width:50px">#</th>
+                <th>Mã NV</th>
+                <th>Họ tên</th>
+                <th style="width:140px">Phân công</th>
+                <th style="width:160px">Ngày PC</th>
+                <th style="width:90px">Hiệu lực</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Items.Count; i++)
+            {
+                var it = Model.Items[i];
+                <tr>
+                    <td>@(i + 1)</td>
+                    <td>
+                        @it.MaNv
+                        <input type="hidden" asp-for="Items[@i].MaNv" />
+                    </td>
+                    <td>@it.HoTen</td>
+                    <td>
+                        <input type="checkbox" asp-for="Items[@i].Assigned" />
+                    </td>
+                    <td>
+                        <input class="form-control form-control-sm" type="datetime-local"
+                               asp-for="Items[@i].NgayPc"
+                               value="@(it.NgayPc.HasValue? it.NgayPc.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+                    </td>
+                    <td>
+                        <input type="checkbox" asp-for="Items[@i].HieuLuc" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button class="btn btn-primary">Lưu phân công</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>

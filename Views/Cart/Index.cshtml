@@ -1,0 +1,171 @@
+﻿@model List<QLBH.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Giỏ hàng";
+
+    // ✅ TongTien nên là decimal (tránh double)
+    decimal tongTien = 0m;
+    if (ViewBag.TongTien != null)
+    {
+        try { tongTien = Convert.ToDecimal(ViewBag.TongTien); }
+        catch { tongTien = 0m; }
+    }
+}
+
+<div class="container py-5">
+    <h2 class="mb-4">Giỏ hàng của bạn</h2>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">@ViewBag.Error</div>
+    }
+    @if (ViewBag.Success != null)
+    {
+        <div class="alert alert-success">@ViewBag.Success</div>
+    }
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success">@TempData["Message"]</div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <p>Giỏ hàng đang trống.</p>
+        <a asp-controller="HangHoa" asp-action="Index" class="btn btn-primary">
+            Tiếp tục mua sắm
+        </a>
+    }
+    else
+    {
+        <table class="table table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:90px;">Hình</th>
+                    <th>Tên hàng</th>
+                    <th style="width:170px;">Đơn giá</th>
+                    <th style="width:260px;">Số lượng</th>
+                    <th style="width:150px;">Thành tiền</th>
+                    <th style="width:120px;"></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var img = string.IsNullOrWhiteSpace(item.Hinh)
+                    ? Url.Content("~/images/no-image.png")
+                    : (item.Hinh.StartsWith("http") || item.Hinh.StartsWith("/")
+                    ? item.Hinh
+                    : Url.Content("~/images/hanghoa/" + item.Hinh));
+
+                    // ✅ Giảm giá theo % (Admin nhập %)
+                    var donGia = item.DonGia; // decimal
+                    var giamPt = item.GiamGiaPhanTram; // decimal
+                    if (giamPt < 0) giamPt = 0;
+                    if (giamPt > 99) giamPt = 99;
+
+                    var coGiam = giamPt > 0;
+                    var giaSauGiam = coGiam
+                    ? donGia * (100m - giamPt) / 100m
+                    : donGia;
+
+                    if (giaSauGiam < 0) giaSauGiam = 0;
+
+                    <tr>
+                        <td>
+                            <img src="@img" class="img-fluid" style="max-width:80px;" alt="@item.TenHh" />
+                        </td>
+
+                        <td>
+                            <a asp-controller="HangHoa"
+                               asp-action="Detail"
+                               asp-route-id="@item.MaHh"
+                               class="text-decoration-none fw-semibold">
+                                @item.TenHh
+                            </a>
+
+                            @if (coGiam)
+                            {
+                                <span class="badge bg-danger ms-2">-@giamPt%</span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (coGiam)
+                            {
+                                <div class="fw-bold text-danger">@giaSauGiam.ToString("N0") đ</div>
+                                <div class="text-muted small" style="text-decoration: line-through;">
+                                    @donGia.ToString("N0") đ
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="fw-bold">@donGia.ToString("N0") đ</div>
+                            }
+                        </td>
+
+                        <td>
+                            <form asp-controller="Cart"
+                                  asp-action="Update"
+                                  method="post"
+                                  class="d-flex align-items-center gap-2 flex-wrap">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="id" value="@item.MaHh" />
+
+                                <input type="number"
+                                       name="quantity"
+                                       value="@item.SoLuong"
+                                       min="1"
+                                       max="@(item.SoLuongTon > 0 ? item.SoLuongTon : 1)"
+                                       class="form-control form-control-sm text-center"
+                                       style="width:90px;" />
+
+                                <span class="small text-muted">Còn @item.SoLuongTon</span>
+
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    Cập nhật
+                                </button>
+                            </form>
+                        </td>
+
+                        <td class="fw-bold">
+                            @item.ThanhTien.ToString("N0") đ
+                        </td>
+
+                        <td>
+                            <form asp-controller="Cart"
+                                  asp-action="Remove"
+                                  method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.MaHh" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Xóa sản phẩm này khỏi giỏ?');">
+                                    Xóa
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+
+                <tr>
+                    <td colspan="4" class="text-end fw-bold">Tổng tiền:</td>
+                    <td class="fw-bold text-danger">@tongTien.ToString("N0") đ</td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="d-flex justify-content-between mt-3">
+            <a asp-controller="HangHoa" asp-action="Index" class="btn btn-outline-secondary">
+                &laquo; Tiếp tục mua sắm
+            </a>
+
+            <form asp-controller="Checkout" asp-action="Index" method="get">
+                <button type="submit" class="btn btn-success">Mua ngay</button>
+            </form>
+        </div>
+    }
+</div>

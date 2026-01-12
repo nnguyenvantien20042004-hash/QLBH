@@ -1,0 +1,75 @@
+﻿@model List<QLBH.ViewModels.DonHangVM>
+
+@{
+    ViewData["Title"] = "Lịch sử đơn hàng";
+}
+
+<div class="container py-5">
+    <h2 class="mb-4">Lịch sử đơn hàng</h2>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info mb-3">
+            Bạn chưa có đơn hàng nào.
+        </div>
+        <a asp-controller="HangHoa" asp-action="Index" class="btn btn-primary">
+            Mua sắm ngay
+        </a>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width:110px;">Mã đơn</th>
+                        <th style="width:170px;">Ngày đặt</th>
+                        <th>Trạng thái</th>
+                        <th class="text-center" style="width:90px;">Số SP</th>
+                        <th class="text-end" style="width:160px;">Tổng tiền</th>
+                        <th style="width:130px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model)
+                    {
+                        // màu tiền theo âm/dương
+                        var moneyClass = d.TongTien > 0 ? "text-success fw-semibold"
+                        : d.TongTien < 0 ? "text-danger fw-semibold"
+                        : "text-muted";
+
+                        // badge trạng thái (đơn giản, nhìn ổn)
+                        var st = (d.TrangThai ?? "").ToLower();
+                        var badgeClass =
+                        st.Contains("hủy") ? "bg-danger" :
+                        st.Contains("thanh toán") || st.Contains("thành công") || st.Contains("hoàn tất") ? "bg-success" :
+                        st.Contains("giao") ? "bg-primary" :
+                        "bg-secondary";
+
+                        <tr>
+                            <td class="fw-semibold">#@d.MaHd</td>
+                            <td>@d.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <span class="badge @badgeClass">@d.TrangThai</span>
+                            </td>
+                            <td class="text-center">@d.SoLuongSanPham</td>
+
+                            <td class="text-end @moneyClass">
+                                @d.TongTien.ToString("N0") đ
+                            </td>
+
+                            <td class="text-nowrap">
+                                <a asp-controller="DonHang"
+                                   asp-action="Details"
+                                   asp-route-id="@d.MaHd"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Xem chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

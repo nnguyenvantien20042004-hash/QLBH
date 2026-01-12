@@ -1,0 +1,15 @@
+﻿@model QLBH.Models.KhachHang
+
+<h2>Thông tin khách hàng</h2>
+
+<table class="table table-bordered">
+    <tr><th>Mã KH</th><td>@Model.MaKh</td></tr>
+    <tr><th>Họ tên</th><td>@Model.HoTen</td></tr>
+    <tr><th>Giới tính</th><td>@(Model.GioiTinh == true ? "Nam" : "Nữ")</td></tr>
+    <tr><th>Ngày sinh</th><td>@Model.NgaySinh.ToString("dd/MM/yyyy")</td></tr>
+    <tr><th>Email</th><td>@Model.Email</td></tr>
+    <tr><th>SĐT</th><td>@Model.DienThoai</td></tr>
+    <tr><th>Địa chỉ</th><td>@Model.DiaChi</td></tr>
+</table>
+
+<a asp-action="Index" class="btn btn-secondary">Quay lại</a>

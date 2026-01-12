@@ -1,0 +1,13 @@
+﻿@{
+    ViewData["Title"] = "Không có quyền truy cập";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="alert alert-danger">
+        Bạn không có quyền truy cập trang này.
+    </div>
+    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="btn btn-primary">
+        Về trang Admin
+    </a>
+</div>

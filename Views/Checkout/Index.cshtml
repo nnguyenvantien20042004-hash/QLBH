@@ -1,0 +1,115 @@
+﻿@using QLBH.Models
+@model List<CartItem>
+
+@{
+    ViewData["Title"] = "Thanh toán";
+    var tongTien = ViewBag.TongTien != null ? (double)ViewBag.TongTien : 0;
+}
+
+<div class="container py-5 mt-5">
+    <h2 class="mb-4">Xác nhận đơn hàng</h2>
+
+    <table class="table table-bordered align-middle">
+        <thead>
+            <tr>
+                <th style="width:90px;">Hình</th>
+                <th>Sản phẩm</th>
+                <th class="text-end">Đơn giá</th>
+                <th class="text-end">Giảm giá</th>
+                <th class="text-center" style="width:90px;">Số lượng</th>
+                <th class="text-end">Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var imgSrc = string.IsNullOrWhiteSpace(item.Hinh)
+                ? "/images/no-image.png"
+                : (item.Hinh.StartsWith("http") || item.Hinh.StartsWith("/")
+                ? item.Hinh
+                : "/images/hanghoa/" + item.Hinh);
+
+                <tr>
+                    <td>
+                        <img src="@imgSrc" style="width:60px;height:60px;object-fit:cover;" class="rounded" />
+                    </td>
+                    <td>@item.TenHh</td>
+                    <td class="text-end">@item.DonGia.ToString("N0")</td>
+                    <td class="text-end">
+                        @(item.GiamGiaPhanTram > 0 ? ("-" + item.GiamGiaPhanTram.ToString("N0") + "%") : "0%")
+                    </td>
+                    <td class="text-center">@item.SoLuong</td>
+                    <td class="text-end">@item.ThanhTien.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="text-end">Tổng tiền: @tongTien.ToString("N0") VNĐ</h4>
+
+    <div class="border rounded p-3 mt-4">
+        <h5 class="mb-3">Thông tin người mua / nhận hàng</h5>
+
+        <form asp-controller="Checkout" asp-action="ThanhToan" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Họ tên</label>
+                    <input name="hoTenNhan" class="form-control" value="@(ViewBag.HoTen ?? "")" required />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Số điện thoại</label>
+                    <input name="dienThoai" class="form-control" value="@(ViewBag.DienThoai ?? "")" required />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input name="email" type="email" class="form-control" value="@(ViewBag.Email ?? "")" />
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Địa chỉ nhận hàng</label>
+                    <input name="diaChiNhan" class="form-control" value="@(ViewBag.DiaChi ?? "")" required />
+                </div>
+
+                <div class="col-12 mt-2">
+                    <label class="form-label">Phương thức thanh toán</label>
+
+                    <div class="d-flex flex-wrap gap-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payMethod" id="payCod" value="COD" checked>
+                            <label class="form-check-label" for="payCod">Thanh toán khi nhận hàng (COD)</label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payMethod" id="payMb" value="MB_BANK">
+                            <label class="form-check-label" for="payMb">Thanh toán qua MB BANK (VietQR)</label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="payMethod" id="payVnpay" value="VNPAY">
+                            <label class="form-check-label" for="payVnpay">Thanh toán VNPAY</label>
+                        </div>
+                    </div>
+
+                    <div class="text-muted small mt-2">
+                        Chọn phương thức xong hãy bấm <b>TIẾP TỤC THANH TOÁN</b> để thực hiện.
+                        COD: đặt hàng xong sẽ báo thành công và quay về giỏ hàng.
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <a asp-controller="Cart" asp-action="Index" class="btn btn-secondary">
+                    Quay lại giỏ hàng
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    TIẾP TỤC THANH TOÁN
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

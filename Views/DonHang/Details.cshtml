@@ -1,0 +1,224 @@
+﻿@model QLBH.Models.HoaDon
+@using QLBH.Models
+
+@{
+    ViewData["Title"] = $"Chi tiết đơn hàng #{Model.MaHd}";
+
+    var danhGia = ViewBag.DanhGia as List<QLBH.Models.DanhGium>;
+    var trungBinhSao = ViewBag.TrungBinhSao as IEnumerable<dynamic>;
+
+    // ===== RULE: chỉ được đánh giá khi đã nhận hàng/hoàn tất =====
+    var tenTrangThai = (Model.MaTrangThaiNavigation?.TenTrangThai ?? "").ToLower();
+    bool duocDanhGia =
+        Model.MaTrangThai == 4
+        || tenTrangThai.Contains("hoàn tất")
+        || tenTrangThai.Contains("hoan tat")
+        || tenTrangThai.Contains("đã nhận")
+        || tenTrangThai.Contains("da nhan")
+        || tenTrangThai.Contains("thành công")
+        || tenTrangThai.Contains("thanh cong");
+
+    // ===== hiển thị tiền: ưu tiên TongTien (âm/dương theo admin) =====
+    decimal tongTienDon =
+        Model.TongTien.HasValue
+            ? Model.TongTien.Value
+            : Convert.ToDecimal(Model.ChiTietHds.Sum(ct =>
+                Convert.ToDecimal(ct.DonGia) * ct.SoLuong * (1m - (Convert.ToDecimal(ct.GiamGia) / 100m))
+              ));
+
+    var moneyClass = tongTienDon > 0 ? "text-success fw-semibold"
+                  : tongTienDon < 0 ? "text-danger fw-semibold"
+                  : "text-muted";
+
+    decimal ThanhTien1Dong(ChiTietHd ct)
+    {
+        // ct.DonGia: double/float trong DB → ép decimal
+        // ct.GiamGia: đang lưu % (10 = 10%)
+        var donGia = Convert.ToDecimal(ct.DonGia);
+        var giamPt = Convert.ToDecimal(ct.GiamGia);
+        if (giamPt < 0) giamPt = 0;
+        if (giamPt > 99) giamPt = 99;
+
+        var soLuong = ct.SoLuong < 0 ? 0 : ct.SoLuong;
+
+        var thanhTien = donGia * soLuong * (1m - giamPt / 100m);
+        if (thanhTien < 0) thanhTien = 0;
+
+        return thanhTien;
+    }
+}
+
+<div class="container my-5">
+    <h3 class="mb-4">Chi tiết đơn hàng #@Model.MaHd</h3>
+
+    <!-- THÔNG TIN NGƯỜI NHẬN -->
+    <div class="card mb-4">
+        <div class="card-header fw-bold">Thông tin nhận hàng</div>
+        <div class="card-body">
+            <p class="mb-1"><b>Người nhận:</b> @Model.HoTen</p>
+            <p class="mb-1"><b>Địa chỉ:</b> @Model.DiaChi</p>
+            <p class="mb-1"><b>Ngày đặt:</b> @Model.NgayDat.ToString("dd/MM/yyyy HH:mm")</p>
+            <p class="mb-1">
+                <b>Trạng thái:</b>
+                <span class="badge bg-info">
+                    @Model.MaTrangThaiNavigation?.TenTrangThai
+                </span>
+            </p>
+            <p class="mb-0">
+                <b>Tổng tiền:</b>
+                <span class="@moneyClass">@tongTienDon.ToString("N0") đ</span>
+            </p>
+        </div>
+    </div>
+
+    <!-- DANH SÁCH SẢN PHẨM -->
+    <div class="card mb-4">
+        <div class="card-header fw-bold">Sản phẩm đã đặt</div>
+        <div class="card-body p-0">
+            <table class="table table-bordered mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th class="text-center" style="width:140px;">Đơn giá</th>
+                        <th class="text-center" style="width:110px;">Số lượng</th>
+                        <th class="text-center" style="width:120px;">Giảm</th>
+                        <th class="text-end" style="width:170px;">Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        decimal sum = 0m;
+                    }
+                    @foreach (var ct in Model.ChiTietHds)
+                    {
+                        var thanhTien = ThanhTien1Dong(ct);
+                        sum += thanhTien;
+
+                        <tr>
+                            <td>@ct.MaHhNavigation?.TenHh</td>
+                            <td class="text-center">@Convert.ToDecimal(ct.DonGia).ToString("N0") đ</td>
+                            <td class="text-center">@ct.SoLuong</td>
+                            <td class="text-center">@Convert.ToDecimal(ct.GiamGia).ToString("N0")%</td>
+                            <td class="text-end">@thanhTien.ToString("N0") đ</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="4" class="text-end">Tạm tính</th>
+                        <th class="text-end">@sum.ToString("N0") đ</th>
+                    </tr>
+                    <tr>
+                        <th colspan="4" class="text-end">Phí vận chuyển</th>
+                        <th class="text-end">@Convert.ToDecimal(Model.PhiVanChuyen).ToString("N0") đ</th>
+                    </tr>
+                    <tr>
+                        <th colspan="4" class="text-end">Tổng tiền (theo hệ thống)</th>
+                        <th class="text-end @moneyClass">@tongTienDon.ToString("N0") đ</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <!-- ĐÁNH GIÁ (CHỈ KHI NHẬN HÀNG THÀNH CÔNG) -->
+    @if (duocDanhGia)
+    {
+        <div class="card mt-4">
+            <div class="card-header fw-bold text-success">
+                Đánh giá sản phẩm
+            </div>
+            <div class="card-body">
+
+                @foreach (var ct in Model.ChiTietHds)
+                {
+                    var dg = danhGia?.FirstOrDefault(x => x.MaHh == ct.MaHh);
+                    var tb = trungBinhSao?.FirstOrDefault(x => (int)x.MaHh == ct.MaHh);
+
+                    <div class="border rounded p-3 mb-3">
+                        <p class="fw-bold mb-1">@ct.MaHhNavigation?.TenHh</p>
+
+                        @if (tb != null)
+                        {
+                            <p class="text-muted mb-2">
+                                Đánh giá trung bình: @Math.Round((double)tb.Avg, 1) / 5 ⭐
+                            </p>
+                        }
+
+                        @if (dg != null)
+                        {
+                            <div class="text-success mb-1">Bạn đã đánh giá:</div>
+                            <div class="mb-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= dg.SoSao)
+                                    {
+                                        <span style="color:gold;">⭐</span>
+                                    }
+                                    else
+                                    {
+
+                                        <span style="color:#ccc;">⭐</span>
+                                    }
+                                }
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(dg.NoiDung))
+                            {
+                                <div class="text-muted">Nội dung: @dg.NoiDung</div>
+                            }
+                        }
+                        else
+                        {
+                            <!-- form đánh giá -->
+                            <form asp-controller="DonHang" asp-action="DanhGia" method="post" class="mt-2">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden" name="maHd" value="@Model.MaHd" />
+                                <input type="hidden" name="maHh" value="@ct.MaHh" />
+
+                                <div class="row g-2 align-items-center">
+                                    <div class="col-auto">
+                                        <label class="form-label mb-0">Số sao</label>
+                                    </div>
+                                    <div class="col-auto">
+                                        <select class="form-select form-select-sm" name="soSao" required>
+                                            <option value="5">5 ⭐</option>
+                                            <option value="4">4 ⭐</option>
+                                            <option value="3">3 ⭐</option>
+                                            <option value="2">2 ⭐</option>
+                                            <option value="1">1 ⭐</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea name="noiDung"
+                                      class="form-control"
+                                      rows="2"
+                                      placeholder="Nhận xét của bạn (không bắt buộc)"></textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <button class="btn btn-sm btn-primary">Gửi đánh giá</button>
+                                    </div>
+                                </div>
+                            </form>
+                        }
+                    </div>
+                }
+
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning mt-4">
+            Bạn chỉ có thể đánh giá khi đơn hàng <b>đã hoàn tất / đã nhận hàng</b>.
+        </div>
+    }
+
+    <!-- QUAY LẠI -->
+    <div class="text-end mt-4">
+        <a asp-action="Index" class="btn btn-secondary">
+            ← Quay lại danh sách đơn hàng
+        </a>
+    </div>
+</div>

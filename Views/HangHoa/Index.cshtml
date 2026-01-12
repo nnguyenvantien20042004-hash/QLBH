@@ -1,0 +1,141 @@
+﻿@model IEnumerable<QLBH.ViewModels.HangHoaVM>
+
+@{
+    ViewData["Title"] = "Hàng hóa";
+    Layout = "_DanhSachHangHoa";
+}
+
+@section BreadCum {
+    <div class="container-fluid page-header py-5">
+        <h1 class="text-center text-white display-6">Shop</h1>
+        <ol class="breadcrumb justify-content-center mb-0">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+            </li>
+            <li class="breadcrumb-item active text-white">Hàng hóa</li>
+        </ol>
+    </div>
+}
+
+@{
+    int page = ViewBag.Page != null ? (int)ViewBag.Page : 1;
+    int totalPages = ViewBag.TotalPages != null ? (int)ViewBag.TotalPages : 1;
+
+    var query = Context.Request.Query;
+    string search = query["search"].ToString();
+    string sort = query["sort"].ToString();
+    string max = query["max"].ToString();
+    string maloai = query["maloai"].ToString();
+}
+
+<h3>
+    <b>Có @(ViewBag.TotalItems ?? 0) sản phẩm.</b>
+</h3>
+
+@foreach (var item in Model)
+{
+    <div class="col-md-6 col-lg-6 col-xl-4">
+        <div class="rounded position-relative fruite-item">
+
+            <div class="fruite-img">
+                <a asp-action="Detail" asp-controller="HangHoa" asp-route-id="@item.MaHh">
+                    <img src="@item.Hinh"
+                         class="img-fluid w-100 rounded-top"
+                         alt="@item.TenHh" />
+                </a>
+            </div>
+
+            <div class="text-white bg-secondary px-3 py-1 rounded position-absolute"
+                 style="top: 10px; left: 10px;">
+                @item.TenLoai
+            </div>
+
+            <div class="p-4 border border-secondary border-top-0 rounded-bottom">
+                <a asp-action="Detail" asp-controller="HangHoa" asp-route-id="@item.MaHh">
+                    <h4>@item.TenHh</h4>
+                </a>
+
+                <p>@item.MoTaNgan</p>
+
+                <div class="d-flex justify-content-between flex-lg-wrap align-items-center">
+                    <div>
+                        @if (item.GiamGiaPhanTram > 0)
+                        {
+                            <div class="text-danger fs-5 fw-bold mb-0">
+                                @String.Format("{0:N0} đ", item.GiaSauGiam)
+                                <span class="badge bg-danger ms-2">-@item.GiamGiaPhanTram%</span>
+                            </div>
+                            <div class="text-muted text-decoration-line-through small">
+                                @String.Format("{0:N0} đ", item.DonGia)
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-dark fs-5 fw-bold mb-0">
+                                @String.Format("{0:N0} đ", item.DonGia)
+                            </p>
+                        }
+                    </div>
+
+                    <a asp-controller="Cart"
+                       asp-action="Add"
+                       asp-route-id="@item.MaHh"
+                       class="btn border border-secondary rounded-pill px-3 py-1 mb-4 text-primary">
+                        <i class="fa fa-shopping-bag me-2 text-primary"></i> Thêm vào giỏ
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+}
+
+@if (totalPages > 1)
+{
+    <div class="col-12">
+        <nav>
+            <ul class="pagination d-flex justify-content-center mt-5">
+
+                <li class="page-item @(page <= 1 ? "disabled" : "")">
+                    <a class="page-link rounded"
+                       asp-action="Index"
+                       asp-route-page="@(page - 1)"
+                       asp-route-maloai="@maloai"
+                       asp-route-search="@search"
+                       asp-route-sort="@sort"
+                       asp-route-max="@max">
+                        &laquo;
+                    </a>
+                </li>
+
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == page ? "active" : "")">
+                        <a class="page-link rounded"
+                           asp-action="Index"
+                           asp-route-page="@i"
+                           asp-route-maloai="@maloai"
+                           asp-route-search="@search"
+                           asp-route-sort="@sort"
+                           asp-route-max="@max">
+                            @i
+                        </a>
+                    </li>
+                }
+
+                <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                    <a class="page-link rounded"
+                       asp-action="Index"
+                       asp-route-page="@(page + 1)"
+                       asp-route-maloai="@maloai"
+                       asp-route-search="@search"
+                       asp-route-sort="@sort"
+                       asp-route-max="@max">
+                        &raquo;
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+    </div>
+}

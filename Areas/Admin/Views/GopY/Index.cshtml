@@ -1,0 +1,124 @@
+﻿@model List<QLBH.Models.GopY>
+
+@{
+    ViewData["Title"] = "Liên hệ / Góp ý";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    int page = ViewBag.Page ?? 1;
+    int pageSize = ViewBag.PageSize ?? 10;
+    int total = ViewBag.Total ?? 0;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    string? search = ViewBag.Search as string;
+    bool? canTraLoi = ViewBag.CanTraLoi as bool?;
+
+    string BuildUrl(int p)
+    {
+        var s = search ?? "";
+        var url = $"?page={p}&pageSize={pageSize}&search={Uri.EscapeDataString(s)}";
+        if (canTraLoi.HasValue) url += $"&canTraLoi={canTraLoi.Value.ToString().ToLower()}";
+        return url;
+    }
+}
+
+<h3 class="mb-3">Liên hệ / Góp ý</h3>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input name="search" value="@search" class="form-control"
+               placeholder="Tìm theo mã, họ tên, email, điện thoại, nội dung..." />
+    </div>
+
+    <div class="col-md-3">
+        <select name="canTraLoi" class="form-select">
+            <option value="">-- Tất cả --</option>
+            <option value="false" selected="@(canTraLoi.HasValue && canTraLoi.Value == false)">Chưa trả lời</option>
+            <option value="true" selected="@(canTraLoi.HasValue && canTraLoi.Value == true)">Đã trả lời</option>
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100">Lọc / Tìm</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-bordered align-middle">
+        <thead class="table-light">
+            <tr>
+                <th style="width:120px;">Trạng thái</th>
+                <th style="width:120px;">Mã</th>
+                <th>Người gửi</th>
+                <th>Email</th>
+                <th>Điện thoại</th>
+                <th style="width:140px;" class="text-center">Ngày gửi</th>
+                <th style="width:120px;" class="text-end">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Chưa có liên hệ/góp ý.</td>
+                </tr>
+            }
+            else
+            {
+                foreach (var m in Model)
+                {
+                    <tr class="@(m.CanTraLoi ? "" : "table-warning")">
+                        <td>
+                            @if (m.CanTraLoi)
+                            {
+                                <span class="badge bg-success">Đã trả lời</span>
+                            }
+                            else
+                            {
+
+                                <span class="badge bg-danger">Chưa trả lời</span>
+                            }
+                        </td>
+                        <td>@m.MaGy</td>
+                        <td>@(m.HoTen ?? "(Không có)")</td>
+                        <td>@(m.Email ?? "")</td>
+                        <td>@(m.DienThoai ?? "")</td>
+                        <td class="text-center">@m.NgayGy.ToString("dd/MM/yyyy")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary"
+                               asp-area="Admin" asp-controller="GopY" asp-action="Details"
+                               asp-route-maGy="@m.MaGy">
+                                Xem
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (totalPages > 1)
+{
+    <nav>
+        <ul class="pagination">
+            <li class="page-item @(page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@BuildUrl(page - 1)">«</a>
+            </li>
+
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" href="@BuildUrl(i)">@i</a>
+                </li>
+            }
+
+            <li class="page-item @(page >= totalPages ? "disabled" : "")">
+                <a class="page-link" href="@BuildUrl(page + 1)">»</a>
+            </li>
+        </ul>
+    </nav>
+}

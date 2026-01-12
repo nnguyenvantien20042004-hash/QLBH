@@ -1,0 +1,110 @@
+﻿@model QLBH.ViewModels.LienHeVM
+@{
+    ViewData["Title"] = "Liên hệ";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid page-header py-5">
+    <h1 class="text-center text-white display-6">Liên hệ</h1>
+    <ol class="breadcrumb justify-content-center mb-0">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+        <li class="breadcrumb-item active text-white">Liên hệ</li>
+    </ol>
+</div>
+
+<div class="container-fluid contact py-5">
+    <div class="container py-5">
+        <div class="p-5 bg-light rounded">
+            <div class="row g-4">
+
+                <div class="col-12">
+                    <div class="text-center mx-auto" style="max-width: 700px;">
+                        <h1 class="text-primary">Get in touch</h1>
+                        <p class="mb-4">Gửi góp ý / phản hồi cho shop tại đây.</p>
+
+                        @if (TempData["Success"] != null)
+                        {
+                            <div class="alert alert-success">@TempData["Success"]</div>
+                        }
+                    </div>
+                </div>
+
+                <div class="col-lg-12">
+                    <div class="h-100 rounded">
+                        <iframe class="rounded w-100"
+                                style="height: 400px;"
+                                src="https://www.google.com/maps?q=20.93584942980284,106.44879382355498&z=16&output=embed"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"></iframe>
+
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <form asp-action="Index" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <select asp-for="MaCd" asp-items="Model.ChuDeOptions"
+                                class="w-100 form-select border-0 py-3 mb-2">
+                            <option value="">-- Chọn chủ đề --</option>
+                        </select>
+                        <span asp-validation-for="MaCd" class="text-danger small"></span>
+
+                        <input asp-for="HoTen" class="w-100 form-control border-0 py-3 mb-2" placeholder="Họ tên (không bắt buộc)">
+                        <span asp-validation-for="HoTen" class="text-danger small"></span>
+
+                        <input asp-for="Email" class="w-100 form-control border-0 py-3 mb-2" placeholder="Email (không bắt buộc)">
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+
+                        <input asp-for="DienThoai" class="w-100 form-control border-0 py-3 mb-2" placeholder="Điện thoại (không bắt buộc)">
+                        <span asp-validation-for="DienThoai" class="text-danger small"></span>
+
+                        <textarea asp-for="NoiDung" class="w-100 form-control border-0 mb-2" rows="5"
+                                  placeholder="Nội dung góp ý"></textarea>
+                        <span asp-validation-for="NoiDung" class="text-danger small"></span>
+
+                        <div class="form-check my-3">
+                            <input asp-for="CanTraLoi" class="form-check-input" type="checkbox" id="canTraLoi">
+                            <label class="form-check-label" for="canTraLoi">Shop cần phản hồi cho mình</label>
+                        </div>
+
+                        <button class="w-100 btn form-control border-secondary py-3 bg-white text-primary" type="submit">
+                            Submit
+                        </button>
+                    </form>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="d-flex p-4 rounded mb-4 bg-white">
+                        <i class="fas fa-map-marker-alt fa-2x text-primary me-4"></i>
+                        <div>
+                            <h4>Address</h4>
+                            <p class="mb-2">Hải Phòng, Việt Nam</p>
+                        </div>
+                    </div>
+                    <div class="d-flex p-4 rounded mb-4 bg-white">
+                        <i class="fas fa-envelope fa-2x text-primary me-4"></i>
+                        <div>
+                            <h4>Mail Us</h4>
+                            <p class="mb-2">
+                                tptshop@gmail.com
+                            </p>
+                        </div>
+                    </div>
+                    <div class="d-flex p-4 rounded bg-white">
+                        <i class="fa fa-phone-alt fa-2x text-primary me-4"></i>
+                        <div>
+                            <h4>Telephone</h4>
+                            <p class="mb-2">(+84) 0123 456 789</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

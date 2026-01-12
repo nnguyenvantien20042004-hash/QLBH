@@ -1,0 +1,189 @@
+﻿@{
+    Layout = "_Layout";
+
+    var q = Context.Request.Query;
+
+    string search = q["search"].ToString() ?? "";
+    string sort = q["sort"].ToString() ?? "";
+    string maxStr = q["max"].ToString() ?? "";
+    string maloai = q["maloai"].ToString() ?? "";
+
+    int maxValue;
+    int.TryParse(maxStr, out maxValue);
+
+    // Slider tối đa 5 triệu, nếu chưa chọn thì chạy full
+    int sliderMax = 5_000_000;
+    int currentMax = (maxValue > 0 && maxValue <= sliderMax) ? maxValue : sliderMax;
+}
+
+@RenderSection("BreadCum", required: false)
+
+<div class="container-fluid fruite py-5">
+    <div class="container py-5">
+
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap- 측2 mb-4">
+            <h1 class="mb-0">Danh sách hàng hóa</h1>
+
+            <a class="btn btn-outline-secondary btn-sm"
+               asp-controller="HangHoa"
+               asp-action="Index"
+               asp-route-maloai="@maloai">
+                Xóa lọc
+            </a>
+        </div>
+
+        <form id="frmFilter"
+              asp-controller="HangHoa"
+              asp-action="Index"
+              method="get">
+
+            <!-- giữ lại mã loại khi submit form -->
+            <input type="hidden" name="maloai" value="@maloai" />
+
+            <div class="row g-4">
+
+                <!-- SIDEBAR -->
+                <div class="col-lg-3">
+                    <div class="position-sticky" style="top: 90px;">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-body">
+
+                                <div class="d-flex align-items-center justify-content-between mb-3">
+                                    <h5 class="mb-0">Bộ lọc</h5>
+                                    @if (!string.IsNullOrWhiteSpace(search) || !string.IsNullOrWhiteSpace(sort) || maxValue > 0)
+                                    {
+                                        <span class="badge bg-primary">Đang lọc</span>
+                                    }
+                                </div>
+
+                                <!-- Menu loại động -->
+                                <div class="mb-4">
+                                    @await Component.InvokeAsync("MenuLoai")
+                                </div>
+
+                                <!-- Slider lọc giá -->
+                                <div>
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <h6 class="mb-0">Giá tối đa</h6>
+                                        <span id="priceValue" class="fw-semibold text-primary">
+                                            @currentMax.ToString("#,0") đ
+                                        </span>
+                                    </div>
+
+                                    <input type="range"
+                                           class="form-range"
+                                           id="priceRange"
+                                           name="max"
+                                           min="0"
+                                           max="@sliderMax"
+                                           step="10000"
+                                           value="@currentMax"
+                                           oninput="updatePriceValue(this.value)"
+                                           onchange="document.getElementById('frmFilter').submit()" />
+
+                                    <div class="d-flex justify-content-between small text-muted">
+                                        <span>0 đ</span>
+                                        <span>@sliderMax.ToString("#,0") đ</span>
+                                    </div>
+
+                                    @if (maxValue > 0)
+                                    {
+                                        <div class="mt-3">
+                                            <button type="button"
+                                                    class="btn btn-light w-100"
+                                                    onclick="resetMax()">
+                                                Bỏ lọc giá
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAIN -->
+                <div class="col-lg-9">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body">
+                            <div class="row g-3 align-items-center">
+
+                                <!-- Search -->
+                                <div class="col-md-7">
+                                    <div class="input-group">
+                                        <input type="search"
+                                               name="search"
+                                               value="@search"
+                                               class="form-control"
+                                               placeholder="Tìm theo tên sản phẩm..."
+                                               aria-label="Tìm kiếm" />
+                                        <button class="btn btn-primary" type="submit">
+                                            <i class="fa fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Sort -->
+                                <div class="col-md-5">
+                                    <div class="d-flex align-items-center justify-content-md-end gap-2">
+                                        <label class="text-muted small mb-0" for="sort">Sắp xếp:</label>
+                                        <select id="sort"
+                                                name="sort"
+                                                class="form-select form-select-sm"
+                                                style="max-width: 220px;"
+                                                onchange="this.form.submit()">
+                                            <option value="" selected="@(string.IsNullOrEmpty(sort))">Mặc định</option>
+                                            <option value="price_asc" selected="@(sort == "price_asc")">Giá tăng dần</option>
+                                            <option value="price_desc" selected="@(sort == "price_desc")">Giá giảm dần</option>
+                                            <option value="name" selected="@(sort == "name")">Tên A–Z</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(search))
+                            {
+                                <div class="mt-3">
+                                    <span class="small text-muted">Từ khóa:</span>
+                                    <span class="badge bg-light text-dark border">@search</span>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Danh sách sản phẩm -->
+                    <div class="row g-4 justify-content-center">
+                        @RenderBody()
+                    </div>
+                </div>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    function updatePriceValue(v) {
+        const span = document.getElementById('priceValue');
+        if (!span) return;
+        const n = parseInt(v || '0', 10);
+        span.innerText = n.toLocaleString('vi-VN') + ' đ';
+    }
+
+    function resetMax() {
+        const range = document.getElementById('priceRange');
+        if (!range) return;
+        range.value = range.max;
+        updatePriceValue(range.value);
+        // xóa max bằng cách submit với max trống
+        const inputMax = document.querySelector('#frmFilter input[name="max"]');
+        if (inputMax) inputMax.value = "";
+        document.getElementById('frmFilter').submit();
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        updatePriceValue('@currentMax');
+    });
+</script>

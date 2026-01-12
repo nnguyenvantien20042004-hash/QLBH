@@ -1,0 +1,140 @@
+﻿@model IEnumerable<QLBH.Models.HangHoa>
+
+@{
+    ViewData["Title"] = "Tồn kho – Sản phẩm sắp hết hạn";
+
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<h2 class="fw-bold mb-3">Tồn kho – Sản phẩm sắp hết hạn (hôm nay & ngày mai)</h2>
+
+@if (TempData["msg"] != null)
+{
+    <div class="alert alert-success">@TempData["msg"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Hiện không có sản phẩm nào sắp hết hạn.
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-striped align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Mã</th>
+                <th>Hình</th>
+                <th>Tên sản phẩm</th>
+                <th>Loại</th>
+                <th>Tồn kho</th>
+                <th>Ngày hết hạn</th>
+                <th>Trạng thái</th>
+                <th style="width:220px;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                int? daysLeft = null;
+                if (item.NgayHetHan != null)
+                {
+                    daysLeft = item.NgayHetHan.Value.DayNumber - today.DayNumber;
+                }
+
+                string rowClass = "";
+                string badgeClass = "bg-secondary";
+                string statusText = "Không rõ";
+
+                if (daysLeft == null)
+                {
+                    rowClass = "";
+                    badgeClass = "bg-secondary";
+                    statusText = "Không có hạn";
+                }
+                else if (daysLeft <= 0)
+                {
+                    // hết hạn hôm nay hoặc trước đó
+                    rowClass = "table-danger";
+                    badgeClass = "bg-danger";
+                    statusText = "Đã/đang hết hạn";
+                }
+                else if (daysLeft == 1)
+                {
+                    // trước hết hạn 1 ngày
+                    rowClass = "table-warning";
+                    badgeClass = "bg-warning text-dark";
+                    statusText = "Còn 1 ngày";
+                }
+                else
+                {
+                    rowClass = "";
+                    badgeClass = "bg-success";
+                    statusText = $"Còn {daysLeft} ngày";
+                }
+
+                <tr class="@rowClass">
+                    <td>@item.MaHh</td>
+
+                    <td style="width:80px">
+                        @if (!string.IsNullOrEmpty(item.Hinh))
+                        {
+                            <img src="~/images/hanghoa/@item.Hinh" class="img-fluid" />
+                        }
+                    </td>
+
+                    <td>@item.TenHh</td>
+                    <td>@item.MaLoaiNavigation?.TenLoai</td>
+
+                    <td class="fw-bold">@item.SoLuong</td>
+
+                    <td>
+                        @if (item.NgayHetHan != null)
+                        {
+                            @item.NgayHetHan.Value.ToString("dd/MM/yyyy")
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+
+                    <td>
+                        <span class="badge @badgeClass">@statusText</span>
+                    </td>
+
+                    <td class="text-nowrap">
+                        <!-- Sửa tồn kho -->
+                        <a asp-action="Edit"
+                           asp-route-id="@item.MaHh"
+                           class="btn btn-sm btn-warning me-1">
+                            Sửa
+                        </a>
+
+                        <!-- Xóa -->
+                        <a asp-action="Delete"
+                           asp-route-id="@item.MaHh"
+                           class="btn btn-sm btn-danger me-1"
+                           onclick="return confirm('Xóa sản phẩm này khỏi hệ thống?');">
+                            Xóa
+                        </a>
+
+                        <!-- Giảm giá nhanh -->
+                        <form asp-action="GiamGiaNhanh"
+                              method="post"
+                              class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@item.MaHh" />
+                            <input type="hidden" name="percent" value="30" />
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">
+                                Giảm giá nhanh -30%
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

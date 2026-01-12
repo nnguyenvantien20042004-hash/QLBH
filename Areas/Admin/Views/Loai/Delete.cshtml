@@ -1,0 +1,15 @@
+﻿@model QLBH.Models.Loai
+
+<h2>Xóa loại hàng</h2>
+
+<div class="alert alert-warning">
+    Bạn có chắc chắn muốn xóa loại <strong>@Model.TenLoai</strong>?
+</div>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MaLoai" />
+
+    <button class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

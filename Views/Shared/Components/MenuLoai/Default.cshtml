@@ -1,0 +1,20 @@
+﻿@model IEnumerable<QLBH.ViewModels.MenuLoaiVM>
+
+<div class="mb-3">
+    <h4>Danh mục</h4>
+    <ul class="list-unstyled fruite-categorie">
+        @foreach (var lo in Model)
+        {
+            <li>
+                <div class="d-flex justify-content-between fruite-name">
+                    <a asp-controller="HangHoa"
+                       asp-action="Index"
+                       asp-route-maloai="@lo.MaLoai">
+                        <i class="fas fa-apple-alt me-2"></i>@lo.TenLoai
+                    </a>
+                    <span>(@lo.SoLuong)</span>
+                </div>
+            </li>
+        }
+    </ul>
+</div>

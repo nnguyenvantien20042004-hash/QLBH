@@ -1,0 +1,45 @@
+﻿@model QLBH.ViewModels.Admin.AdminRegisterVM
+@{
+    ViewData["Title"] = "Đăng ký Admin";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-5" style="max-width: 520px;">
+    <h3 class="mb-4 text-center">Đăng ký tài khoản Admin</h3>
+
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="MaNv" class="form-label"></label>
+            <input asp-for="MaNv" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HoTen" class="form-label"></label>
+            <input asp-for="HoTen" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="MatKhau" class="form-label"></label>
+            <input asp-for="MatKhau" type="password" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="XacNhanMatKhau" class="form-label"></label>
+            <input asp-for="XacNhanMatKhau" type="password" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-success w-100">Đăng ký</button>
+
+        <div class="text-center mt-3">
+            Đã có tài khoản?
+            <a asp-action="Login">Đăng nhập</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,78 @@
+﻿@model QLBH.Models.HoaDon
+@{
+    ViewData["Title"] = $"Sửa hóa đơn #{Model.MaHd}";
+    var trangThaiAll = ViewBag.TrangThaiAll as IEnumerable<QLBH.Models.TrangThai>;
+}
+
+<div class="container py-3">
+    <h3 class="fw-bold mb-3">Cập nhật hóa đơn #@Model.MaHd</h3>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="MaHd" />
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label">Khách hàng</label>
+                    <input class="form-control" value="@Model.MaKhNavigation?.HoTen (@Model.MaKh)" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="HoTen" class="form-label"></label>
+                    <input asp-for="HoTen" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DiaChi" class="form-label"></label>
+                    <textarea asp-for="DiaChi" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="GhiChu" class="form-label"></label>
+                    <textarea asp-for="GhiChu" class="form-control" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="CachThanhToan" class="form-label"></label>
+                    <input asp-for="CachThanhToan" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CachVanChuyen" class="form-label"></label>
+                    <input asp-for="CachVanChuyen" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PhiVanChuyen" class="form-label"></label>
+                    <input asp-for="PhiVanChuyen" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Trạng thái</label>
+                    <select asp-for="MaTrangThai" class="form-select">
+                        @if (trangThaiAll != null)
+                        {
+                            foreach (var t in trangThaiAll)
+                            {
+                                <option value="@t.MaTrangThai">@t.TenTrangThai</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ngày đặt</label>
+                    <input class="form-control" value="@Model.NgayDat.ToString("dd/MM/yyyy HH:mm")" readonly />
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+            <a asp-action="Index" class="btn btn-outline-secondary">← Quay lại danh sách</a>
+            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,72 @@
+﻿@model QLBH.ViewModels.Admin.AdminProfileVM
+
+@{
+    ViewData["Title"] = "Tài khoản của tôi";
+}
+
+<div class="container py-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0 fw-bold">Thông tin tài khoản</h5>
+                    <small class="text-muted">Quản lý thông tin cá nhân của admin</small>
+                </div>
+                <div class="card-body">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success py-2">
+                            @TempData["Success"]
+                        </div>
+                    }
+
+                    <form asp-action="Profile" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label asp-for="MaNv" class="form-label small fw-semibold"></label>
+                            <input asp-for="MaNv" class="form-control" readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="HoTen" class="form-label small fw-semibold"></label>
+                            <input asp-for="HoTen" class="form-control" />
+                            <span asp-validation-for="HoTen" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label small fw-semibold"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Phòng ban</label>
+                            <input class="form-control" value="@(Model.TenPb ?? "Chưa phân công")" readonly />
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a asp-area="Admin" asp-controller="Home" asp-action="Index"
+                               class="btn btn-outline-secondary">
+                                ← Về Dashboard
+                            </a>
+                            <a asp-area="Admin" asp-controller="Account" asp-action="ChangePassword"
+                               class="btn btn-outline-warning">
+                                Đổi mật khẩu
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

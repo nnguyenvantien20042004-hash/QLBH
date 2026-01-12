@@ -1,0 +1,35 @@
+﻿@model QLBH.Payment.VnPayResponse
+
+@{
+    ViewData["Title"] = "Thanh toán thất bại";
+}
+
+<div class="container py-5 mt-5">
+    <div class="text-center">
+        <h2 class="text-danger mb-3">Thanh toán thất bại 😥</h2>
+        <p>Giao dịch thanh toán qua VNPAY không thành công.</p>
+
+        <table class="table table-bordered w-50 mx-auto mt-4">
+            <tr>
+                <th>Mã đơn hàng</th>
+                <td>@Model.OrderId</td>
+            </tr>
+            <tr>
+                <th>Mã giao dịch VNPAY</th>
+                <td>@Model.TransactionNo</td>
+            </tr>
+            <tr>
+                <th>Mã phản hồi</th>
+                <td>@Model.ResponseCode</td>
+            </tr>
+            <tr>
+                <th>Thông báo</th>
+                <td>@Model.Message</td>
+            </tr>
+        </table>
+
+        <a asp-controller="Cart" asp-action="Index" class="btn btn-warning mt-3">
+            Quay lại giỏ hàng
+        </a>
+    </div>
+</div>

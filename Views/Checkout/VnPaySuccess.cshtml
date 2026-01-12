@@ -1,0 +1,35 @@
+﻿@model QLBH.Payment.VnPayResponse
+
+@{
+    ViewData["Title"] = "Thanh toán thành công";
+}
+
+<div class="container py-5 mt-5">
+    <div class="text-center">
+        <h2 class="text-success mb-3">Thanh toán thành công 🎉</h2>
+        <p>Đơn hàng của bạn đã được thanh toán qua VNPAY.</p>
+
+        <table class="table table-bordered w-50 mx-auto mt-4">
+            <tr>
+                <th>Mã đơn hàng</th>
+                <td>@Model.OrderId</td>
+            </tr>
+            <tr>
+                <th>Mã giao dịch VNPAY</th>
+                <td>@Model.TransactionNo</td>
+            </tr>
+            <tr>
+                <th>Mã phản hồi</th>
+                <td>@Model.ResponseCode</td>
+            </tr>
+            <tr>
+                <th>Thông báo</th>
+                <td>@Model.Message</td>
+            </tr>
+        </table>
+
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">
+            Về trang chủ
+        </a>
+    </div>
+</div>

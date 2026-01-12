@@ -1,0 +1,47 @@
+﻿@model QLBH.ViewModels.Admin.NhanVienAdminEditVM
+@{
+    ViewData["Title"] = "Sửa nhân viên";
+}
+
+<h3 class="mb-3">Sửa nhân viên</h3>
+
+<form asp-action="Edit" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="MaNv" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label class="form-label">Mã nhân viên</label>
+        <input asp-for="MaNv" class="form-control" disabled />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HoTen" class="form-label"></label>
+        <input asp-for="HoTen" class="form-control" />
+        <span asp-validation-for="HoTen" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="MatKhau" class="form-label"></label>
+        <input asp-for="MatKhau" class="form-control" />
+        <span asp-validation-for="MatKhau" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Phòng ban</label>
+        <select asp-for="MaPb" asp-items="Model.PhongBans" class="form-select">
+            <option value="">-- Chọn phòng ban --</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+</form>

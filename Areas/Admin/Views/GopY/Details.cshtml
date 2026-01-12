@@ -1,0 +1,135 @@
+﻿@model QLBH.Models.GopY
+
+@{
+    ViewData["Title"] = $"Chi tiết góp ý: {Model.MaGy}";
+    Layout = "~/Areas/Admin/Views/Shared/_LayoutAdmin.cshtml";
+
+    string S(string? x) => string.IsNullOrWhiteSpace(x) ? "—" : x.Trim();
+
+    // ✅ Format ngày an toàn cho DateTime / DateOnly / Nullable
+    string FDate(object? d, string fmt = "dd/MM/yyyy")
+    {
+        if (d == null) return "—";
+
+        // DateTime / DateTime?
+        if (d is DateTime dt) return dt.ToString(fmt);
+
+        // DateOnly / DateOnly?
+        if (d is DateOnly donly) return donly.ToString(fmt);
+
+        // fallback
+        return d.ToString() ?? "—";
+    }
+}
+
+<h3 class="mb-3">Chi tiết liên hệ / góp ý</h3>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="row g-3">
+    <!-- ====== CỘT TRÁI: THÔNG TIN GÓP Ý ====== -->
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header fw-bold d-flex justify-content-between align-items-center">
+                <span>Mã: @Model.MaGy</span>
+
+                @if (Model.CanTraLoi)
+                {
+                    <span class="badge bg-success">Đã trả lời</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Chưa trả lời</span>
+                }
+            </div>
+
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p class="mb-2"><b>Chủ đề (MaCd):</b> @Model.MaCd</p>
+                        <p class="mb-2"><b>Người gửi:</b> @S(Model.HoTen)</p>
+                        <p class="mb-2"><b>Email:</b> @S(Model.Email)</p>
+                        <p class="mb-2"><b>Điện thoại:</b> @S(Model.DienThoai)</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2"><b>Ngày gửi:</b> @FDate(Model.NgayGy)</p>
+
+                        @if (Model.CanTraLoi)
+                        {
+                            <p class="mb-2">
+                                <b>Ngày trả lời:</b>
+                                @FDate(Model.NgayTl)
+                            </p>
+                        }
+                    </div>
+                </div>
+
+                <hr />
+
+                <p class="mb-2"><b>Nội dung:</b></p>
+                <div class="border rounded p-3" style="white-space: pre-wrap;">
+                    @S(Model.NoiDung)
+                </div>
+
+                @if (Model.CanTraLoi && !string.IsNullOrWhiteSpace(Model.TraLoi))
+                {
+                    <hr />
+                    <p class="mb-2"><b>Trả lời đã lưu:</b></p>
+                    <div class="border rounded p-3 bg-light" style="white-space: pre-wrap;">
+                        @Model.TraLoi
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="mt-3 d-flex justify-content-between">
+            <a asp-area="Admin" asp-controller="GopY" asp-action="Index" class="btn btn-secondary">
+                ← Quay lại
+            </a>
+
+            <form asp-area="Admin" asp-controller="GopY" asp-action="Delete"
+                  method="post" onsubmit="return confirm('Xóa góp ý này?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="maGy" value="@Model.MaGy" />
+                <button class="btn btn-danger">Xóa</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ====== CỘT PHẢI: FORM TRẢ LỜI ====== -->
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header fw-bold">
+                Trả lời (tối đa 50 ký tự)
+            </div>
+            <div class="card-body">
+                <form asp-area="Admin" asp-controller="GopY" asp-action="TraLoi" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="maGy" value="@Model.MaGy" />
+
+                    <div class="mb-2">
+                        <label class="form-label">Nội dung trả lời</label>
+
+                        <!-- textarea dễ gõ hơn, vẫn giới hạn 50 -->
+                        <textarea name="traLoi"
+                                  class="form-control"
+                                  maxlength="50"
+                                  rows="3"
+                                  placeholder="Ví dụ: Shop đã nhận được góp ý, cảm ơn bạn!">@(Model.TraLoi ?? "")</textarea>
+
+                        <small class="text-muted">
+                            * Cột TraLoi trong DB là nvarchar(50)
+                        </small>
+                    </div>
+
+                    <button class="btn btn-primary w-100">
+                        Lưu trả lời & đánh dấu đã trả lời
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,199 @@
+﻿@model QLBH.ViewModels.AdminDashboardVM
+
+@{
+    ViewData["Title"] = "Tổng quan hệ thống";
+    var tyLeChuaGiao = Model.SoDonHang == 0
+        ? 0
+        : (int)(Model.SoDonChuaGiao * 100.0 / Model.SoDonHang);
+}
+
+@section Breadcrumb {
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">
+                <a asp-area="Admin" asp-controller="Home" asp-action="Index">
+                    Trang chủ Admin
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                Tổng quan
+            </li>
+        </ol>
+    </nav>
+}
+
+<div class="row g-3 mb-4">
+    <!-- Tổng số hàng hóa -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small mb-1 text-uppercase">
+                    Hàng hóa
+                </div>
+                <div class="d-flex justify-content-between align-items-end">
+                    <div>
+                        <div class="display-6 fw-semibold text-success">
+                            @Model.SoHangHoa
+                        </div>
+                        <div class="small text-muted">
+                            sản phẩm đang quản lý
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a asp-area="Admin" asp-controller="HangHoa" asp-action="Index"
+                   class="small text-decoration-none">
+                    Xem danh sách &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tổng số khách hàng -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small mb-1 text-uppercase">
+                    Khách hàng
+                </div>
+                <div class="d-flex justify-content-between align-items-end">
+                    <div>
+                        <div class="display-6 fw-semibold text-primary">
+                            @Model.SoKhachHang
+                        </div>
+                        <div class="small text-muted">
+                            khách đã đăng ký / mua
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a asp-area="Admin" asp-controller="KhachHang" asp-action="Index"
+                   class="small text-decoration-none">
+                    Quản lý khách hàng &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tổng số đơn hàng -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small mb-1 text-uppercase">
+                    Đơn hàng
+                </div>
+                <div class="d-flex justify-content-between align-items-end">
+                    <div>
+                        <div class="display-6 fw-semibold text-info">
+                            @Model.SoDonHang
+                        </div>
+                        <div class="small text-muted">
+                            đơn hàng đã phát sinh
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a asp-area="Admin" asp-controller="HoaDon" asp-action="Index"
+                   class="small text-decoration-none">
+                    Xem tất cả đơn &rarr;
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Đơn chưa giao -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-muted small mb-1 text-uppercase">
+                    Đơn chưa giao
+                </div>
+                <div class="mb-1">
+                    <span class="h4 fw-semibold text-danger">
+                        @Model.SoDonChuaGiao
+                    </span>
+                    <span class="small text-muted">
+                        / @Model.SoDonHang đơn
+                    </span>
+                </div>
+                <div class="progress" style="height: 6px;">
+                    <div class="progress-bar bg-danger"
+                         role="progressbar"
+                         style="width: @tyLeChuaGiao%;"
+                         aria-valuenow="@tyLeChuaGiao" aria-valuemin="0" aria-valuemax="100">
+                    </div>
+                </div>
+                <div class="small text-muted mt-1">
+                    ~ @tyLeChuaGiao% đơn chưa hoàn tất giao hàng
+                </div>
+            </div>
+            <div class="card-footer bg-transparent border-0 pt-0">
+                <a asp-area="Admin" asp-controller="HoaDon" asp-action="Index"
+                   asp-route-onlyNotDelivered="true"
+                   class="small text-decoration-none">
+                    Xem chi tiết đơn chưa giao &rarr;
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hàng dưới: hành động nhanh + ghi chú -->
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pb-0">
+                <h5 class="mb-0">Hành động nhanh</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Một số thao tác thường dùng trong quá trình quản lý bán hàng.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-sm btn-success"
+                       asp-area="Admin" asp-controller="HangHoa" asp-action="Create">
+                        + Thêm hàng hóa mới
+                    </a>
+                    <a class="btn btn-sm btn-outline-success"
+                       asp-area="Admin" asp-controller="HoaDon" asp-action="Index">
+                        Xem danh sách đơn hàng
+                    </a>
+                    <a class="btn btn-sm btn-outline-primary"
+                       asp-area="Admin" asp-controller="KhachHang" asp-action="Index">
+                        Quản lý khách hàng
+                    </a>
+
+                    @if (User.IsInRole("QL"))
+                    {
+                        <a class="btn btn-sm btn-outline-danger"
+                           asp-area="Admin" asp-controller="NhanVien" asp-action="Index">
+                            Quản lý nhân viên
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pb-0">
+                <h6 class="mb-0">Ghi chú nhanh</h6>
+            </div>
+            <div class="card-body">
+                <ul class="small text-muted mb-2">
+                    <li>Kiểm tra các <strong>đơn chưa giao</strong> mỗi ngày.</li>
+                    <li>Cập nhật tồn kho khi thêm / sửa hàng hóa.</li>
+                    <li>Đảm bảo thông tin khách hàng chính xác.</li>
+                </ul>
+                <div class="alert alert-success mb-0 py-2 px-3 small">
+                    Hệ thống đang hoạt động bình thường. Chúc bạn một ngày làm việc hiệu quả! 🌿
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

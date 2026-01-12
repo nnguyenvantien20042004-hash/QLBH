@@ -1,0 +1,17 @@
+﻿@model QLBH.Models.NhanVien
+@{
+    ViewData["Title"] = "Xóa nhân viên";
+}
+
+<h3 class="mb-3 text-danger">Xóa nhân viên</h3>
+
+<div class="alert alert-warning">
+    Bạn có chắc muốn xóa nhân viên <strong>@Model.HoTen</strong> (@Model.MaNv) ?
+</div>
+
+<form asp-action="DeleteConfirmed" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="maNv" value="@Model.MaNv" />
+    <button type="submit" class="btn btn-danger">Xóa</button>
+    <a asp-action="Index" class="btn btn-secondary">Hủy</a>
+</form>

@@ -1,0 +1,72 @@
+﻿@model QLBH.ViewModels.DangNhapVM
+
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "_Layout";
+}
+
+@section BreadCum {
+    <div class="container-fluid page-header py-5">
+        <h1 class="text-center text-white display-6">Đăng nhập</h1>
+        <ol class="breadcrumb justify-content-center mb-0">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            </li>
+            <li class="breadcrumb-item active text-white">Đăng nhập</li>
+        </ol>
+    </div>
+}
+
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-5">
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["Success"]
+                </div>
+            }
+
+            <h3 class="mb-4 text-center">Đăng nhập</h3>
+
+            <form asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="MaKh" class="form-label"></label>
+                    <input asp-for="MaKh" class="form-control" />
+                    <span asp-validation-for="MaKh" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MatKhau" class="form-label"></label>
+                    <input asp-for="MatKhau" class="form-control" />
+                    <span asp-validation-for="MatKhau" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input asp-for="GhiNho" class="form-check-input" />
+                    <label asp-for="GhiNho" class="form-check-label">Ghi nhớ đăng nhập</label>
+                </div>
+
+                <button class="btn btn-primary w-100 py-2">Đăng nhập</button>
+
+                <div class="mt-3 text-center">
+                    <a asp-controller="Account" asp-action="QuenMatKhau">Quên mật khẩu?</a>
+                </div>
+
+                <div class="mt-3 text-center">
+                    <span>Chưa có tài khoản?</span>
+                    <a asp-controller="Account" asp-action="DangKy">Đăng ký ngay</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

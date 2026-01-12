@@ -1,0 +1,122 @@
+﻿@model IEnumerable<QLBH.Models.NhaCungCap>
+
+@{
+    ViewData["Title"] = "Quản lý nhà cung cấp";
+    int page = ViewBag.Page;
+    int total = ViewBag.TotalPages;
+
+    bool canCreate = ViewBag.CanCreate == true;
+    bool canEdit = ViewBag.CanEdit == true;
+    bool canDelete = ViewBag.CanDelete == true;
+    bool showActions = canEdit || canDelete;
+}
+
+<h2 class="mb-3">Quản lý nhà cung cấp</h2>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-4">
+        <input type="text"
+               name="search"
+               value="@ViewBag.Search"
+               class="form-control"
+               placeholder="Tìm theo mã, tên công ty, email..." />
+    </div>
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">Tìm kiếm</button>
+    </div>
+    <div class="col-md-2">
+        <a asp-action="Index" class="btn btn-secondary w-100">Xóa lọc</a>
+    </div>
+</form>
+
+@if (TempData["msg"] != null)
+{
+    <div class="alert alert-success">@TempData["msg"]</div>
+}
+
+@if (canCreate)
+{
+    <a asp-action="Create" class="btn btn-success mb-3">+ Thêm nhà cung cấp</a>
+}
+
+<table class="table table-bordered table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Mã</th>
+            <th>Logo</th>
+            <th>Tên công ty</th>
+            <th>Người liên lạc</th>
+            <th>Email</th>
+            <th>Điện thoại</th>
+            @if (showActions)
+            {
+                <th style="width: 160px;"></th>
+            }
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var n in Model)
+        {
+            <tr>
+                <td>@n.MaNcc</td>
+                <td style="width:80px">
+                    @if (!string.IsNullOrEmpty(n.Logo))
+                    {
+                        <img src="~/images/ncc/@n.Logo" class="img-fluid" />
+                    }
+                </td>
+                <td>@n.TenCongTy</td>
+                <td>@n.NguoiLienLac</td>
+                <td>@n.Email</td>
+                <td>@n.DienThoai</td>
+                @if (showActions)
+                {
+                    <td class="text-nowrap">
+                        @if (canEdit)
+                        {
+                            <a asp-action="Edit"
+                               asp-route-id="@n.MaNcc"
+                               class="btn btn-sm btn-warning me-1">Sửa</a>
+                        }
+                        @if (canDelete)
+                        {
+                            <a asp-action="Delete"
+                               asp-route-id="@n.MaNcc"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Xóa nhà cung cấp này?');">Xóa</a>
+                        }
+                    </td>
+                }
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (total > 1)
+{
+    <ul class="pagination">
+        <li class="page-item @(page <= 1 ? "disabled" : "")">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-page="@(page - 1)"
+               asp-route-search="@ViewBag.Search">«</a>
+        </li>
+
+        @for (int i = 1; i <= total; i++)
+        {
+            <li class="page-item @(i == page ? "active" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@i"
+                   asp-route-search="@ViewBag.Search">@i</a>
+            </li>
+        }
+
+        <li class="page-item @(page >= total ? "disabled" : "")">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-page="@(page + 1)"
+               asp-route-search="@ViewBag.Search">»</a>
+        </li>
+    </ul>
+}

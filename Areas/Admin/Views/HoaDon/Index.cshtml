@@ -1,0 +1,139 @@
+﻿@model IEnumerable<QLBH.Models.HoaDon>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng";
+    int page = ViewBag.Page ?? 1;
+    int total = ViewBag.TotalPages ?? 1;
+    var trangThais = ViewBag.TrangThaiAll as List<QLBH.Models.TrangThai>;
+    int? maTrangThai = ViewBag.MaTrangThai as int?;
+}
+
+<h2 class="mb-3">Quản lý đơn hàng</h2>
+
+<form method="get" class="row g-3 mb-3">
+    <div class="col-md-4">
+        <input type="text"
+               name="search"
+               value="@ViewBag.Search"
+               class="form-control"
+               placeholder="Tìm theo mã đơn, mã KH, tên KH..." />
+    </div>
+
+    <div class="col-md-3">
+        <select name="maTrangThai" class="form-select">
+            <option value="">-- Tất cả trạng thái --</option>
+            @if (trangThais != null)
+            {
+                foreach (var tt in trangThais)
+                {
+                    <option value="@tt.MaTrangThai" selected="@(maTrangThai == tt.MaTrangThai)">
+                        @tt.TenTrangThai
+                    </option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-primary w-100">Lọc</button>
+    </div>
+
+    <div class="col-md-2">
+        <a asp-action="Index" class="btn btn-secondary w-100">Xóa lọc</a>
+    </div>
+</form>
+
+@if (TempData["msg"] != null)
+{
+    <div class="alert alert-success">@TempData["msg"]</div>
+}
+
+<table class="table table-bordered table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Mã đơn</th>
+            <th>Ngày đặt</th>
+            <th>Khách hàng</th>
+            <th>Điện thoại</th>
+            <th>Trạng thái</th>
+            <th class="text-end">Tổng tiền</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var h in Model)
+        {
+            // ✅ LẤY TRỰC TIẾP TỪ DB (Controller đã đảm bảo dấu đúng)
+            var tongTien = h.TongTien ?? 0m;
+
+            <tr>
+                <td>#@h.MaHd</td>
+                <td>@h.NgayDat.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@h.MaKhNavigation?.HoTen (@h.MaKh)</td>
+                <td>@h.MaKhNavigation?.DienThoai</td>
+
+                <td>
+                    <form asp-action="UpdateStatus" method="post" class="d-flex">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@h.MaHd" />
+
+                        <select name="maTrangThai" class="form-select form-select-sm me-2">
+                            @if (trangThais != null)
+                            {
+                                foreach (var tt in trangThais)
+                                {
+                                    <option value="@tt.MaTrangThai" selected="@(h.MaTrangThai == tt.MaTrangThai)">
+                                        @tt.TenTrangThai
+                                    </option>
+                                }
+                            }
+                        </select>
+
+                        <button class="btn btn-sm btn-outline-primary">Lưu</button>
+                    </form>
+                </td>
+
+                <td class="text-end">@string.Format("{0:N0} đ", tongTien)</td>
+
+                <td class="text-nowrap">
+                    <a asp-action="Details"
+                       asp-route-id="@h.MaHd"
+                       class="btn btn-sm btn-info text-white">Xem</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (total > 1)
+{
+    <ul class="pagination">
+        <li class="page-item @(page <= 1 ? "disabled" : "")">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-page="@(page - 1)"
+               asp-route-search="@ViewBag.Search"
+               asp-route-maTrangThai="@maTrangThai">«</a>
+        </li>
+
+        @for (int i = 1; i <= total; i++)
+        {
+            <li class="page-item @(i == page ? "active" : "")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-page="@i"
+                   asp-route-search="@ViewBag.Search"
+                   asp-route-maTrangThai="@maTrangThai">@i</a>
+            </li>
+        }
+
+        <li class="page-item @(page >= total ? "disabled" : "")">
+            <a class="page-link"
+               asp-action="Index"
+               asp-route-page="@(page + 1)"
+               asp-route-search="@ViewBag.Search"
+               asp-route-maTrangThai="@maTrangThai">»</a>
+        </li>
+    </ul>
+}

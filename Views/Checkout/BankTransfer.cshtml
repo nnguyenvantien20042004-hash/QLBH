@@ -1,0 +1,60 @@
+﻿@model QLBH.ViewModels.BankTransferVM
+@{
+    ViewData["Title"] = "Chuyển khoản ngân hàng";
+    Layout = "_Layout";
+}
+
+<div class="container py-5 mt-5">
+    <h3 class="mb-4">Thanh toán chuyển khoản (VietQR)</h3>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="border rounded p-3">
+                <div><b>Mã đơn:</b> @Model.MaHd</div>
+                <div><b>Số tiền:</b> @String.Format("{0:N0} đ", Model.Amount)</div>
+                <div class="mt-2"><b>Nội dung CK:</b> <span class="text-danger">@Model.AddInfo</span></div>
+
+                <hr />
+
+                <div><b>Người nhận:</b> @Model.AccountName</div>
+                <div><b>Số TK:</b> @Model.AccountNo</div>
+                <div class="text-muted small mt-2">
+                    Sau khi chuyển khoản, vui lòng chờ hệ thống/admin xác nhận thanh toán.
+                </div>
+
+                <!-- NÚT XÁC NHẬN / HỦY -->
+                <div class="mt-4 d-flex gap-2">
+                    <form asp-controller="Checkout"
+                          asp-action="ConfirmMbBankPaid"
+                          method="post"
+                          class="m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="maHd" value="@Model.MaHd" />
+                        <button type="submit" class="btn btn-success">
+                            Xác nhận đã thanh toán
+                        </button>
+                    </form>
+
+                    <form asp-controller="Checkout"
+                          asp-action="CancelMbBank"
+                          method="post"
+                          class="m-0">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="maHd" value="@Model.MaHd" />
+                        <button type="submit" class="btn btn-outline-danger">
+                            Hủy
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="border rounded p-3 text-center">
+                <div class="fw-bold mb-2">Quét mã để thanh toán</div>
+                <img src="@Model.QrImageUrl" alt="VietQR" style="max-width: 360px; width: 100%;" />
+            </div>
+        </div>
+    </div>
+</div>

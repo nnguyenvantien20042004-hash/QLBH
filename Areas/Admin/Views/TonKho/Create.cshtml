@@ -1,0 +1,91 @@
+﻿@model QLBH.ViewModels.HangHoaAdminVM
+
+@{
+    ViewData["Title"] = "Thêm sản phẩm tồn kho";
+}
+
+<h2 class="fw-bold mb-4">Thêm sản phẩm vào tồn kho</h2>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="mb-3">
+                <label asp-for="TenHh" class="form-label"></label>
+                <input asp-for="TenHh" class="form-control" />
+                <span asp-validation-for="TenHh" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="TenAlias" class="form-label"></label>
+                <input asp-for="TenAlias" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MaLoai" class="form-label"></label>
+                <select asp-for="MaLoai" asp-items="ViewBag.MaLoai" class="form-select">
+                    <option value="">-- chọn loại --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MaNcc" class="form-label"></label>
+                <select asp-for="MaNcc" asp-items="ViewBag.MaNcc" class="form-select">
+                    <option value="">-- chọn nhà cung cấp --</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MoTaDonVi" class="form-label"></label>
+                <input asp-for="MoTaDonVi" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="DonGia" class="form-label"></label>
+                <input asp-for="DonGia" class="form-control" />
+                <span asp-validation-for="DonGia" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GiamGia" class="form-label"></label>
+                <input asp-for="GiamGia" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NgaySx" class="form-label"></label>
+                <input asp-for="NgaySx" class="form-control" type="date" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="NgayHetHan" class="form-label"></label>
+                <input asp-for="NgayHetHan" class="form-control" type="date" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SoLuong" class="form-label"></label>
+                <input asp-for="SoLuong" class="form-control" type="number" min="0" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="MoTa" class="form-label"></label>
+                <textarea asp-for="MoTa" class="form-control" rows="4"></textarea>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label asp-for="HinhUpload" class="form-label"></label>
+                <input asp-for="HinhUpload" type="file" class="form-control" />
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary px-4">Lưu</button>
+    <a asp-action="Index" class="btn btn-secondary px-4">Quay lại</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
