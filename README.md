@@ -1,123 +1,259 @@
-QLBH – Hệ Thống Quản Lý Bán Hàng
-📌 Giới thiệu
+<div align="center">
 
-QLBH (Quản Lý Bán Hàng) là ứng dụng web quản lý bán hàng trực tuyến, xây dựng bằng ASP.NET Core 8.0 MVC.
-Dự án phục vụ học tập và thực hành, mô phỏng một hệ thống thương mại điện tử cơ bản.
+# 🛒 QLBH - Hệ Thống Quản Lý Bán Hàng
 
-✨ Chức năng chính
-🛒 Khách hàng
+**Ứng dụng thương mại điện tử hiện đại được xây dựng với ASP.NET Core 8.0 MVC**
 
-Xem, tìm kiếm sản phẩm
+[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
+[![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-8.0-512BD4)](https://asp.net/)
+[![EF Core](https://img.shields.io/badge/EF%20Core-9.0-512BD4)](https://docs.microsoft.com/ef/)
+[![SQL Server](https://img.shields.io/badge/SQL%20Server-2019+-CC2927?logo=microsoft-sql-server)](https://www.microsoft.com/sql-server)
 
-Thêm / cập nhật giỏ hàng
+[Tính Năng](#-tính-năng) • [Cài Đặt](#️-cài-đặt) • [Cấu Hình](#-cấu-hình) • [Sử Dụng](#-sử-dụng)
 
-Đặt hàng và theo dõi đơn hàng
+</div>
 
-Thanh toán:
+---
 
-VNPAY
+## 📝 Giới Thiệu
 
-VietQR
+**QLBH** là hệ thống quản lý bán hàng trực tuyến đầy đủ tính năng với giao diện hiện đại, hỗ trợ thanh toán đa dạng và hệ thống quản trị mạnh mẽ.
 
-Quản lý tài khoản cá nhân
+## ✨ Tính Năng
 
-👨‍💼 Quản trị viên
+<table>
+<tr>
+<td width="50%">
 
-Dashboard thống kê
+### 🛒 Khách Hàng
+- 🔍 Tìm kiếm & lọc sản phẩm
+- 🛍️ Giỏ hàng thông minh
+- 💳 Thanh toán: COD, VNPAY, VietQR
+- 👤 Quản lý tài khoản & lịch sử đơn
+- ⭐ Đánh giá & yêu thích sản phẩm
 
-Quản lý sản phẩm (CRUD)
+</td>
+<td width="50%">
 
-Quản lý đơn hàng
+### 👨‍💼 Quản Trị
+- 📊 Dashboard thống kê trực quan
+- 📦 Quản lý sản phẩm & kho
+- 📋 Xử lý đơn hàng
+- 👥 Quản lý khách hàng & nhân viên
+- 🔐 Phân quyền & bảo mật
 
-Quản lý khách hàng
+</td>
+</tr>
+</table>
 
-Phân quyền người dùng
+## 🛠️ Công Nghệ
 
-🛠 Công nghệ sử dụng
+```
+Backend:     ASP.NET Core 8.0 MVC • EF Core 9.0 • SQL Server
+Frontend:    Razor Pages • Bootstrap • jQuery
+Payment:     VNPAY • VietQR
+Security:    Cookie Authentication • Role-based Authorization
+```
 
-Backend
+## ⚙️ Cài Đặt
 
-ASP.NET Core 8.0 MVC
+### 1️⃣ Clone & Restore
 
-Entity Framework Core
-
-SQL Server
-
-Frontend
-
-Razor Pages
-
-Bootstrap
-
-JavaScript / jQuery
-
-Thanh toán
-
-VNPAY
-
-VietQR
-
-⚙️ Cài đặt & chạy dự án
-1️⃣ Clone source
-git clone https://github.com/nguyenvantien20042004-hash/QLBH.git
+```bash
+git clone [repository-url]
 cd QLBH
+dotnet restore
+```
 
-2️⃣ Cấu hình Database
+### 2️⃣ Cấu Hình Database
 
-Mở appsettings.json:
+Cập nhật `appsettings.json`:
 
-"ConnectionStrings": {
-  "Default": "Server=.;Database=TPTshop2025;Trusted_Connection=True;TrustServerCertificate=True"
+```json
+{
+  "ConnectionStrings": {
+    "Default": "Server=YOUR_SERVER;Database=TPTshop2025;Trusted_Connection=True;TrustServerCertificate=True"
+  }
 }
+```
 
-3️⃣ Tạo database
+Tạo database:
+
+```bash
 dotnet ef database update
+```
 
-4️⃣ Chạy ứng dụng
+### 3️⃣ Chạy Ứng Dụng
+
+```bash
 dotnet run
+```
 
+🌐 Truy cập: `https://localhost:5098`
 
-Hoặc nhấn F5 trong Visual Studio.
+## 🔐 Cấu Hình
 
-📂 Cấu trúc thư mục (rút gọn)
+### 💳 Thanh Toán VNPAY
+
+Đăng ký tại [sandbox.vnpayment.vn](https://sandbox.vnpayment.vn) và cập nhật:
+
+```json
+"VnPay": {
+  "TmnCode": "YOUR_TMN_CODE",
+  "HashSecret": "YOUR_HASH_SECRET",
+  "ReturnUrl": "http://localhost:5098/checkout/vnpay-return"
+}
+```
+
+### 🏦 VietQR
+
+```json
+"VietQR": {
+  "AcqId": 970422,
+  "AccountNo": "YOUR_ACCOUNT_NUMBER",
+  "AccountName": "YOUR_ACCOUNT_NAME"
+}
+```
+
+## 📂 Cấu Trúc
+
+```
 QLBH/
-├── Controllers/
-├── Models/
-├── Views/
-├── Services/
-├── ViewModels/
-├── wwwroot/
-├── sql/
-├── Program.cs
-├── appsettings.json
-└── QLBH.csproj
+├── 📁 Areas/Admin/          → Quản trị viên
+├── 📁 Controllers/          → Logic nghiệp vụ
+├── 📁 Models/              → Database entities
+├── 📁 ViewModels/          → View models
+├── 📁 Views/               → Razor templates
+├── 📁 Services/            → Business services
+├── 📁 wwwroot/             → Static files & images
+└── 📄 Program.cs           → Entry point
+```
 
-🔐 Tài khoản test
+## 🚀 Sử Dụng
 
-Admin
+### � Tài Khoản Mặc Định
 
-admin / admin123
+| Vai trò | Username | Password |
+|---------|----------|----------|
+| Admin | `admin` | `admin123` |
+| Customer | `customer1` | `customer123` |
 
+> ⚠️ **Quan trọng**: Đổi mật khẩu ngay sau khi cài đặt!
 
-Khách hàng
+### 🛍️ Quy Trình Mua Hàng
 
-customer1 / customer123
+1. Đăng ký/Đăng nhập → `/Account/Login`
+2. Duyệt & thêm sản phẩm vào giỏ
+3. Thanh toán → `/Checkout`
+4. Theo dõi đơn hàng → `/DonHang`
 
+### ⚙️ Quản Trị
 
-⚠️ Nên đổi mật khẩu sau khi chạy.
+1. Đăng nhập Admin → `/Admin/Account/Login`
+2. Quản lý sản phẩm, đơn hàng, khách hàng
+3. Xem báo cáo & thống kê
 
-👤 Tác giả
+## 📊 Database
 
-Nguyễn Tiền
+**TPTshop2025** bao gồm các bảng chính:
 
-Sinh viên CNTT – ASP.NET MVC
+`HangHoa` • `Loai` • `KhachHang` • `HoaDon` • `ChiTietHD` • `NhaCungCap` • `NhanVien` • `TrangThai` • `DanhGia` • `YeuThich`
 
-🚀 Ghi chú
+## 🧪 Testing
 
-Dự án phục vụ học tập
+```bash
+# Unit tests
+dotnet test
 
-Có thể mở rộng thêm Momo, SignalR, Mobile App
+# Swagger API
+http://localhost:5098/swagger
+```
 
-📜 Phiên bản
+## 🚀 Deployment
 
-v1.0.0 – 12/01/2026
+### IIS
+
+```bash
+dotnet publish -c Release -o ./publish
+```
+
+Sau đó tạo Application Pool và Website trong IIS Manager.
+
+### Azure
+
+1. Tạo Azure Web App + SQL Database
+2. Cập nhật connection string
+3. Deploy từ Visual Studio/GitHub Actions
+
+## 🔧 Xử Lý Lỗi
+
+| Lỗi | Giải pháp |
+|-----|-----------|
+| Database connection | Kiểm tra connection string & SQL Server |
+| Migration failed | `dotnet ef database drop && dotnet ef database update` |
+| 404 static files | Thêm `app.UseStaticFiles()` trong `Program.cs` |
+| Auth không hoạt động | Đảm bảo thứ tự: `UseAuthentication()` → `UseAuthorization()` |
+
+## 🔒 Bảo Mật
+
+✅ SQL Injection protection  
+✅ XSS protection  
+✅ CSRF protection  
+✅ Password hashing  
+✅ HTTPS enforcement  
+✅ Role-based authorization
+
+## 🎯 Roadmap
+
+### 📌 Version 1.1
+- [ ] Tích hợp Momo Payment
+- [ ] Chat trực tuyến (SignalR)
+- [ ] Thông báo real-time
+- [ ] Upload ảnh đánh giá
+
+### 📌 Version 2.0
+- [ ] Mobile App
+- [ ] Đa ngôn ngữ
+- [ ] AI gợi ý sản phẩm
+- [ ] Phân tích nâng cao
+
+## 📚 Dependencies
+
+| Package | Version |
+|---------|---------|
+| Microsoft.EntityFrameworkCore | 9.0.10 |
+| Microsoft.EntityFrameworkCore.SqlServer | 9.0.10 |
+| Microsoft.EntityFrameworkCore.Tools | 9.0.10 |
+| Swashbuckle.AspNetCore | 10.0.1 |
+
+## 🤝 Đóng Góp
+
+Contributions are welcome! 
+
+```bash
+git checkout -b feature/AmazingFeature
+git commit -m 'Add AmazingFeature'
+git push origin feature/AmazingFeature
+```
+
+Sau đó tạo Pull Request.
+
+## 📄 License
+
+MIT License - xem file [LICENSE](LICENSE) để biết thêm chi tiết.
+
+## 📞 Liên Hệ
+
+📧 Email: [your-email@example.com]  
+🌐 Website: [your-website.com]  
+💻 GitHub: [github.com/your-username]
+
+---
+
+<div align="center">
+
+**Phát triển với ❤️ bởi đội ngũ QLBH**
+
+⭐ Star repo nếu bạn thấy hữu ích!
+
+</div>
